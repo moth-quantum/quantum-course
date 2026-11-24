@@ -429,7 +429,7 @@ function decode(nodes: number[], edges: Edge[]) {
   return [...parity].filter(([, p]) => p).map(([e]) => e).sort((x, y) => x - y)
 }
 
-const GRAPH_PRESETS = ["000 00 00", "001 01 01", "101 11 11", "010 01 00"]
+const GRAPH_PRESETS = ["000 00 00", "001 01 01", "010 01 00"]
 
 /** The syndrome graph from the ten examples, and the full decoding graph, used to explain an output. */
 export function SyndromeGraphLab() {

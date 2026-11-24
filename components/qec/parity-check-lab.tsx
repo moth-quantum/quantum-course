@@ -20,7 +20,7 @@ export function ParityCheckLab() {
   const key = s.join("")
   const fix = CORRECT[key]
   const out = bits.map((v, k) => (k === fix ? 1 - v : v))
-  const tone = (k: number) => (k === err ? ORANGE : "var(--cyan)")
+  const tone = (k: number) => (bits[k] === 1 ? ORANGE : "var(--cyan)")
 
   const label = (x: number, y: number, v: number | string, color: string, anchor: "end" | "start") => (
     <text key={`${x}-${y}`} x={x} y={y + 8} textAnchor={anchor} fontSize="24" fontFamily="var(--font-mono)" fill={color}>

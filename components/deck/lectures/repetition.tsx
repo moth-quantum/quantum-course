@@ -91,7 +91,8 @@ export const repetitionLecture: Lecture = {
                 items={[
                   <>
                     <Term>Extra levels.</Term> A superconducting qubit is an anharmonic oscillator. It has many levels;
-                    we just use the bottom two.
+                    we just use the bottom two. Ending up higher is <Term>leakage</Term>: the qubit stops playing the
+                    game.
                   </>,
                   <>
                     <Term>Energy differences.</Term> The ground state is favoured, so we see{" "}
@@ -202,6 +203,11 @@ export const repetitionLecture: Lecture = {
                 Fault tolerance needs many qubits and many gates, so it is a long-term goal, as are the algorithms
                 that require it.
               </Callout>
+              <Callout variant="warn" label="Read the small print">
+                &quot;Logical qubit&quot; is also used for any encoded qubit, however small and weak the code. And some
+                qubit counts include couplers and readout elements. Always ask how good the logical qubits are, and
+                what was counted.
+              </Callout>
             </div>
           }
           right={<SurfaceCodeD3 />}
@@ -230,8 +236,8 @@ export const repetitionLecture: Lecture = {
             </div>
           </div>
           <p className="text-base leading-relaxed text-foreground/90">
-            Expect a continuous transition from one to the other over the coming decade. In these lectures we focus on
-            correction:
+            We can hope for a continuous transition from one to the other, but it may well be abrupt: the day codes
+            are good enough to count as error correction. In these lectures we focus on correction:
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             <Card title="Codes" tone="rose">
@@ -807,6 +813,40 @@ def process_2(output):
           <Callout variant="warn">
             Too few fault-tolerant gates, and no protection against phase flips. The repetition code is a good first
             example, but it cannot give us fault-tolerant quantum computation.
+          </Callout>
+        </div>
+      ),
+    },
+    {
+      id: "logicalz",
+      block: B5,
+      title: "Logical Z",
+      subtitle: "Leave 0 alone, give 1 a minus sign",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            We want <Tex>{"\\bar Z|\\bar 0\\rangle = |\\bar 0\\rangle"}</Tex> and{" "}
+            <Tex>{"\\bar Z|\\bar 1\\rangle = -|\\bar 1\\rangle"}</Tex>. There is more than one way to get it.
+          </Lead>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Option 1 · Z on every qubit" tone="cyan">
+              <Formula>{"Z^{\\otimes d}|0\\cdots0\\rangle = |0\\cdots0\\rangle,\\quad Z^{\\otimes d}|1\\cdots1\\rangle = (-1)^d|1\\cdots1\\rangle"}</Formula>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Each <Tex>Z</Tex> leaves 0 alone and gives 1 a minus sign, so <Tex>{"|1\\cdots1\\rangle"}</Tex> picks up{" "}
+                <Tex>{"(-1)^d"}</Tex>. That is a logical <Tex>Z</Tex> only when <Tex>d</Tex> is odd.
+              </p>
+            </Card>
+            <Card title="Option 2 · Z on one qubit" tone="rose">
+              <Formula>{"Z_j|0\\cdots0\\rangle = |0\\cdots0\\rangle,\\quad Z_j|1\\cdots1\\rangle = -|1\\cdots1\\rangle"}</Formula>
+              <p className="mt-2 text-sm text-muted-foreground">
+                A single <Tex>Z</Tex> on any qubit <Tex>j</Tex> does the job for any <Tex>d</Tex>. Simpler, and a warning
+                sign.
+              </p>
+            </Card>
+          </div>
+          <Callout variant="warn">
+            If one physical <Tex>Z</Tex> is a logical <Tex>Z</Tex>, then one phase-flip error is a logical error. The
+            repetition code gives no protection against phase flips at all.
           </Callout>
         </div>
       ),
