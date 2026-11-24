@@ -32,7 +32,6 @@ export const repetitionLecture: Lecture = {
   subtitle: "From repeating yourself on a phone call to protecting qubits with parity measurements.",
   accent: "var(--rose)",
   group: "qec",
-  wip: true,
   blocks: [
     "Why physical qubits need correcting",
     "The repetition code & parity measurements",
