@@ -191,7 +191,7 @@ export function SyndromeHistoryLab({ preset = "A", view: initialView = "syndrome
                       role="button"
                       tabIndex={0}
                       aria-label={`Flip bit ${b + 1} in round ${r + 1}`}
-                      className="cursor-pointer outline-none"
+                      className="group cursor-pointer outline-none"
                       onClick={() => toggle(flips, setFlips, key(r, b))}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
@@ -200,7 +200,16 @@ export function SyndromeHistoryLab({ preset = "A", view: initialView = "syndrome
                         }
                       }}
                     >
-                      <rect x={bx(b) - 15} y={ry(r) - 20} width="30" height="40" rx="6" fill={flippedHere ? "var(--rose)" : "transparent"} fillOpacity="0.15" />
+                      <rect
+                        x={bx(b) - 13}
+                        y={ry(r) - 20}
+                        width="26"
+                        height="40"
+                        rx="6"
+                        fill="var(--rose)"
+                        fillOpacity={flippedHere ? 0.18 : 0}
+                        className="transition-[fill-opacity] group-hover:[fill-opacity:0.1] group-focus-visible:[fill-opacity:0.1]"
+                      />
                       <text
                         x={bx(b)}
                         y={ry(r) + 9}
@@ -240,7 +249,7 @@ export function SyndromeHistoryLab({ preset = "A", view: initialView = "syndrome
                       role={canLie ? "button" : undefined}
                       tabIndex={canLie ? 0 : undefined}
                       aria-label={canLie ? `Toggle a faulty parity measurement between bits ${j + 1} and ${j + 2} in round ${r + 1}` : undefined}
-                      className={canLie ? "cursor-pointer outline-none" : undefined}
+                      className={canLie ? "group cursor-pointer outline-none" : undefined}
                       onClick={canLie ? () => toggle(meas, setMeas, key(r, j)) : undefined}
                       onKeyDown={
                         canLie
@@ -253,7 +262,22 @@ export function SyndromeHistoryLab({ preset = "A", view: initialView = "syndrome
                           : undefined
                       }
                     >
-                      <rect x={px(j) - 7} y={ry(r) - 20} width="14" height="40" fill="transparent" />
+                      <rect x={px(j) - 9} y={ry(r) - 20} width="18" height="40" fill="transparent" />
+                      {canLie && (
+                        <rect
+                          x={px(j) - 6}
+                          y={ry(r) - 18}
+                          width="12"
+                          height="36"
+                          rx="4"
+                          fill="var(--violet)"
+                          fillOpacity={lie ? 0.28 : 0}
+                          stroke="var(--violet)"
+                          strokeOpacity={lie ? 0.9 : 0}
+                          strokeDasharray={lie ? undefined : "3 3"}
+                          className="pointer-events-none transition-[fill-opacity,stroke-opacity] group-hover:[stroke-opacity:0.8] group-focus-visible:[stroke-opacity:0.8]"
+                        />
+                      )}
                       {show && (
                         <text
                           x={px(j)}
@@ -298,7 +322,11 @@ export function SyndromeHistoryLab({ preset = "A", view: initialView = "syndrome
             {view === "matching" &&
               "Changes are paired up (or paired with an end of the chain) as cheaply as possible. Horizontal steps are inferred bit flips, vertical steps are inferred measurement errors."}
           </p>
-          <p className="text-xs text-muted-foreground">The final round is the direct readout of the bits, so it never lies.</p>
+          <p className="text-xs text-muted-foreground">
+            In any view: click a <span className="font-medium text-[var(--rose)]">bit</span> to flip it, or the{" "}
+            <span className="font-medium text-[var(--violet)]">gap between two bits</span> to make that parity measurement
+            lie. The final round is the direct readout of the bits, so it never lies.
+          </p>
         </div>
       </div>
     </Panel>
