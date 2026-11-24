@@ -693,7 +693,7 @@ for j in range(d):
     {
       id: "outputs",
       block: B4,
-      title: "From raw output to hints",
+      title: "From raw output to defects",
       subtitle: "Ten circuits, each with one X inserted by hand",
       content: (
         <div className="space-y-4">
@@ -764,8 +764,8 @@ def process_2(output):
     {
       id: "syndromegraph",
       block: B4,
-      title: "From hints to a syndrome graph",
-      subtitle: "Nodes are hints; an edge joins the two hints made by one error",
+      title: "From defects to a syndrome graph",
+      subtitle: "Nodes are defects; an edge joins the two defects made by one error",
       content: (
         <div className="space-y-4">
           <p className="text-base leading-relaxed text-foreground/90">
@@ -780,66 +780,6 @@ def process_2(output):
             such set is minimum weight perfect matching.
           </Callout>
         </div>
-      ),
-    },
-    {
-      id: "qiskitqec",
-      block: B4,
-      title: "Letting Qiskit-QEC do it",
-      content: (
-        <TwoCol
-          left={
-            <div className="space-y-4">
-              <Code>{`from qiskit_qec.circuits import RepetitionCodeCircuit
-from qiskit_qec.decoders import DecodingGraph
-
-code = RepetitionCodeCircuit(3, 2, resets=True,
-                             xbasis=False, barriers=True)
-# code.circuit['0'], code.circuit['1']
-
-code.string2nodes('000 01 00')
-# {'is_boundary': False, 'time': 1, 'qubits': [0, 1], 'index': 0}
-# {'is_boundary': False, 'time': 2, 'qubits': [0, 1], 'index': 0}
-
-code.string2nodes('111 01 00', logical='1')   # same two nodes
-
-dg = DecodingGraph(code)   # every single-error edge`}</Code>
-              <Callout variant="warn" label="Versions">
-                The hand-built half runs unchanged on current Qiskit. Qiskit-QEC (the qiskit-qec-decodoku fork) needs{" "}
-                <code className="font-mono">qiskit-terra</code> 0.24, so it can&apos;t sit alongside Qiskit 1.0 or later.
-              </Callout>
-            </div>
-          }
-          right={
-            <div className="space-y-4">
-              <Bullets
-                items={[
-                  <>
-                    <code className="font-mono">resets</code> adds resets after measurements;{" "}
-                    <code className="font-mono">xbasis</code> switches to the phase-flip encoding;{" "}
-                    <code className="font-mono">barriers</code> helps drawing and compilation.
-                  </>,
-                  <>
-                    <code className="font-mono">string2nodes</code> does our processing in one step, also recording which
-                    code qubits each link compares, and lists boundary nodes first.
-                  </>,
-                  <>
-                    <code className="font-mono">DecodingGraph</code> analyses every way a Pauli error can enter the
-                    circuit: the same 8 nodes, but 15 edges, not our 10. Switch the graph on the previous slide to see
-                    them.
-                  </>,
-                ]}
-              />
-              <Card title="The five new edges" tone="amber">
-                <p className="text-sm text-muted-foreground">
-                  Measurement errors on link 0 (either round), idle errors on code qubit 2 (either round), and the
-                  diagonal for a mid-round error in round 2. Each edge carries the affected qubits and a{" "}
-                  <Term>weight</Term>, which matching uses.
-                </p>
-              </Card>
-            </div>
-          }
-        />
       ),
     },
     {

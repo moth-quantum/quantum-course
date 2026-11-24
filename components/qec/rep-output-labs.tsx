@@ -352,7 +352,7 @@ export function OutputPipelineLab() {
               </dd>
             </div>
           </dl>
-          <SpaceTimeGraph active={active} edges={[]} label="Space-time positions of the hints produced by this output." />
+          <SpaceTimeGraph active={active} edges={[]} label="Space-time positions of the defects produced by this output." />
         </div>
       </div>
     </Panel>
@@ -384,9 +384,9 @@ export function ProcessPlayground() {
           Click any bit to flip it. The ideal output for a stored 0 is{" "}
           <span className="whitespace-pre font-mono text-foreground">{"'0 0  00 00 00'"}</span>. Any single Pauli error, in a
           code of any size and any number of rounds, flips it in exactly two places:{" "}
-          <strong className="text-foreground">a pair of hints for each error</strong>.
+          <strong className="text-foreground">a pair of defects for each error</strong>.
         </p>
-        <span className="shrink-0 font-mono text-foreground">{hints.length} hints</span>
+        <span className="shrink-0 font-mono text-foreground">{hints.length} defects</span>
       </div>
     </Panel>
   )
@@ -429,7 +429,7 @@ function decode(nodes: number[], edges: Edge[]) {
   return [...parity].filter(([, p]) => p).map(([e]) => e).sort((x, y) => x - y)
 }
 
-const GRAPH_PRESETS = ["001 01 01", "101 11 11", "010 01 00"]
+const GRAPH_PRESETS = ["000 00 00", "001 01 01", "101 11 11", "010 01 00"]
 
 /** The syndrome graph from the ten examples, and the full decoding graph, used to explain an output. */
 export function SyndromeGraphLab() {
@@ -449,7 +449,7 @@ export function SyndromeGraphLab() {
         <ChipToggle
           options={[
             { value: "ex", label: "Our 10 examples" },
-            { value: "full", label: "DecodingGraph (15)" },
+            { value: "full", label: "All single errors (15)" },
           ]}
           value={full ? "full" : "ex"}
           onChange={(v) => setFull(v === "full")}
@@ -462,7 +462,7 @@ export function SyndromeGraphLab() {
           active={new Set(nodes)}
           edges={edges}
           used={usedSet}
-          label="Syndrome graph in space and time. Highlighted nodes are the hints from the current output; thick edges are the errors that explain them."
+          label="Syndrome graph in space and time. Highlighted nodes are the defects from the current output; thick edges are the errors that explain them."
         />
         <div className="space-y-3">
           <RawEditor raw={raw} onToggle={(g, i) => setRaw((r) => toggleRaw(r, g, i))} />
@@ -470,7 +470,7 @@ export function SyndromeGraphLab() {
             <p className="font-mono text-foreground">
               nodes = [{nodes.join(", ")}]
             </p>
-            <p className="mt-1 text-muted-foreground">{nodes.map((n) => NODE_NAME[n]).join(" · ") || "No hints: nothing to explain."}</p>
+            <p className="mt-1 text-muted-foreground">{nodes.map((n) => NODE_NAME[n]).join(" · ") || "No defects: nothing to explain."}</p>
           </div>
           {nodes.length > 0 && (
             <div className="rounded-xl border border-border p-3 text-sm">
