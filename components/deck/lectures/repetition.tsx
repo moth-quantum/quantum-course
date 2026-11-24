@@ -25,19 +25,6 @@ function Code({ children }: { children: string }) {
   )
 }
 
-const EXAMPLE_ROWS: [string, string, string, string, string][] = [
-  ["0", "001 01 01", "0 1  01 01 01", "0 1  00 00 01", "L0 t0 · B0"],
-  ["1", "001 01 00", "0 1  01 01 00", "0 1  00 01 00", "L0 t1 · B0"],
-  ["2", "001 00 00", "0 1  01 00 00", "0 1  01 00 00", "L0 t2 · B0"],
-  ["3", "010 11 11", "0 0  11 11 11", "0 0  00 00 11", "L0 t0 · L1 t0"],
-  ["4", "010 11 00", "0 0  11 11 00", "0 0  00 11 00", "L0 t1 · L1 t1"],
-  ["5", "010 00 00", "0 0  11 00 00", "0 0  11 00 00", "L0 t2 · L1 t2"],
-  ["6", "010 11 01", "0 0  11 11 01", "0 0  00 10 01", "L0 t0 · L1 t1"],
-  ["7", "000 00 10", "0 0  00 00 10", "0 0  00 10 10", "L1 t0 · L1 t1"],
-  ["8", "000 10 00", "0 0  00 10 00", "0 0  10 10 00", "L1 t1 · L1 t2"],
-  ["9", "100 10 10", "1 0  10 10 10", "1 0  00 00 10", "L1 t0 · B2"],
-]
-
 export const repetitionLecture: Lecture = {
   id: "qec1",
   tag: "RC",
@@ -772,63 +759,6 @@ def process_2(output):
     return logical + '  ' + ' '.join(changes[::-1])`}</Code>
           }
         />
-      ),
-    },
-    {
-      id: "examples",
-      block: B4,
-      title: "All ten examples",
-      subtitle: "The space-time picture, now from real circuit outputs",
-      content: (
-        <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-          <div className="overflow-x-auto rounded-xl border border-border">
-            <table className="w-full text-left font-mono text-xs">
-              <thead className="bg-secondary/60 text-muted-foreground">
-                <tr>
-                  {["Ex.", "counts", "process_1", "process_2", "hints"].map((h) => (
-                    <th key={h} scope="col" className="px-3 py-2 font-medium">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {EXAMPLE_ROWS.map((r) => (
-                  <tr key={r[0]} className="border-t border-border">
-                    {r.map((c, k) => (
-                      <td key={k} className="whitespace-pre px-3 py-1.5 text-foreground">
-                        {c}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
-              L = link qubit, t = round (t2 is the inferred final round), B = boundary hint from a logical readout.
-            </p>
-          </div>
-          <div className="space-y-3">
-            <Card title="Code qubit errors · 3, 4, 5" tone="cyan">
-              <p className="text-sm text-muted-foreground">Two hints at the same time, either side: space-like.</p>
-            </Card>
-            <Card title="Measurement errors · 7, 8" tone="violet">
-              <p className="text-sm text-muted-foreground">Same link, consecutive rounds: time-like.</p>
-            </Card>
-            <Card title="End qubits · 0, 1, 2, 9" tone="rose">
-              <p className="text-sm text-muted-foreground">
-                Seen by one link only; the partner is a <Term>boundary</Term> hint from the logical readout at that
-                end. That is why we kept two opinions.
-              </p>
-            </Card>
-            <Card title="Mid-round error · 6" tone="emerald">
-              <p className="text-sm text-muted-foreground">
-                Between the CXs: link 1 has already done its CX with code qubit 1 and misses it until the next round,
-                while link 0 sees it straight away. A diagonal pair.
-              </p>
-            </Card>
-          </div>
-        </div>
       ),
     },
     {
