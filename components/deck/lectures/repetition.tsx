@@ -992,10 +992,9 @@ dg = DecodingGraph(code)   # every single-error edge`}</Code>
                 <Tex>{"T/\\Delta t"}</Tex> times. Qiskit post-processes the raw bit strings into only the syndrome{" "}
                 <em>changes</em>, exactly the defects we decode.
               </p>
-              <Callout variant="warn" label="Choose your qubits">
-                Let the transpiler insert SWAPs and you also remap the noise into correlated multi-qubit errors the
-                code was never designed for. Pin a line of alternating code and link qubits with an{" "}
-                <Term>initial layout</Term>.
+              <Callout variant="note" label="Choose your qubits">
+                Pick a line of physically connected qubits on the device and alternate code and link qubits along
+                it, so every CX acts on neighbours. Fix this choice with an <Term>initial layout</Term>.
               </Callout>
             </div>
           }
