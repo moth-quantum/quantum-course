@@ -9,7 +9,7 @@ import { DomainWallLab } from "@/components/qec/domain-wall-lab"
 import { ParityCheckLab } from "@/components/qec/parity-check-lab"
 import { SyndromeHistoryLab } from "@/components/qec/syndrome-history-lab"
 import { MatchingGraphLab } from "@/components/qec/matching-graph-lab"
-import { OutputPipelineLab, SyndromeGraphLab } from "@/components/qec/rep-output-labs"
+import { OutputPipelineLab, ProcessPlayground, SyndromeGraphLab } from "@/components/qec/rep-output-labs"
 
 const B1 = "Block I · Why error correction"
 const B2 = "Block II · The repetition code"
@@ -628,6 +628,82 @@ for j in range(d):
       ),
     },
     {
+      id: "process-steps",
+      block: B4,
+      title: "process_1 and process_2",
+      subtitle: "Two steps that reshape the raw output string",
+      content: (
+        <div className="space-y-4">
+          <p className="text-base leading-relaxed text-foreground/90">
+            The raw string from Qiskit is not yet in the space-time picture we decode. Two short steps convert it. Take{" "}
+            <Tex>d=3</Tex>, <Tex>T=2</Tex>, and an <Tex>X</Tex> on the middle code qubit between rounds 0 and 1:
+          </p>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-secondary/60 text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    Step
+                  </th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    String
+                  </th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    What it holds
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t border-border">
+                  <td className="px-4 py-2 font-mono text-muted-foreground">raw</td>
+                  <td className="whitespace-pre px-4 py-2 font-mono text-foreground">{"010 11 00"}</td>
+                  <td className="px-4 py-2 text-muted-foreground">final code readout, round 1, round 0</td>
+                </tr>
+                <tr className="border-t border-border">
+                  <td className="px-4 py-2 font-mono text-[var(--cyan)]">process_1</td>
+                  <td className="whitespace-pre px-4 py-2 font-mono text-foreground">{"0 0  11 11 00"}</td>
+                  <td className="px-4 py-2 text-muted-foreground">
+                    two logical bits, then final syndrome, round 1, round 0
+                  </td>
+                </tr>
+                <tr className="border-t border-border">
+                  <td className="px-4 py-2 font-mono text-[var(--violet)]">process_2</td>
+                  <td className="whitespace-pre px-4 py-2 font-mono text-foreground">{"0 0  00 11 00"}</td>
+                  <td className="px-4 py-2 text-muted-foreground">
+                    two logical bits, then the change in each round
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="process_1: use the final readout" tone="cyan">
+              <p className="text-sm text-muted-foreground">
+                The final measurement of the code qubits plays two roles. Comparing neighbouring bits gives one last
+                syndrome round, which cannot lie because it comes straight from the bits. Its two end bits are the
+                logical value, kept twice, once from each end of the chain. A double space separates the logical part
+                from the syndrome part.
+              </p>
+            </Card>
+            <Card title="process_2: keep only the changes" tone="violet">
+              <p className="text-sm text-muted-foreground">
+                XOR each syndrome round with the round before it, leaving round 0 as it is. A <Tex>1</Tex> now marks
+                where the syndrome changed, which is a defect from the earlier slides. Here the single error gives one
+                pair of defects, both in round 1.
+              </p>
+            </Card>
+          </div>
+          <Callout variant="note">
+            The names <code className="font-mono">process_1</code> and <code className="font-mono">process_2</code>{" "}
+            are ours, but the output format they produce is a convention from <Term>qiskit-qec</Term>: logical readout
+            first, a double space, then syndrome changes with the newest round on the left. Its{" "}
+            <code className="font-mono">RepetitionCodeCircuit</code> does both steps internally, and its decoders read
+            strings in this form.
+          </Callout>
+        </div>
+      ),
+    },
+    {
       id: "outputs",
       block: B4,
       title: "From raw output to hints",
@@ -637,8 +713,8 @@ for j in range(d):
           <p className="text-base leading-relaxed text-foreground/90">
             Without errors, every shot gives <code className="font-mono">{"'000 00 00'"}</code>. Qiskit lists
             registers right to left in the order they were added, highest index first within each: the final code
-            readout on the left, then the syndrome rounds with round 0 on the right. Pick an inserted error, or flip
-            bits yourself.
+            readout on the left, then the syndrome rounds with round 0 on the right. Pick an inserted error to see
+            its output.
           </p>
           <OutputPipelineLab />
         </div>
@@ -664,11 +740,7 @@ for j in range(d):
                   round before, exactly the defects from earlier.
                 </p>
               </Card>
-              <Callout>
-                The ideal output for a stored 0 is <code className="font-mono">0 0&nbsp;&nbsp;00 00 00</code>. Any
-                single-qubit Pauli error, anywhere, in a repetition code of any size and any <Tex>T</Tex>, flips it in
-                exactly two places: <strong>a pair of hints for each error</strong>.
-              </Callout>
+              <ProcessPlayground />
             </div>
           }
           right={

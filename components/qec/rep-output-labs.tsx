@@ -127,21 +127,24 @@ function CircuitFigure({ loc }: { loc: ErrLoc | null }) {
   )
 }
 
-function RawEditor({ raw, onToggle }: { raw: Raw; onToggle: (group: "code" | number, i: number) => void }) {
-  const Bit = ({ v, onClick, tone, label }: { v: number; onClick: () => void; tone: string; label: string }) => (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`${label}, currently ${v}. Click to flip.`}
-      className={cn(
-        "h-9 w-7 rounded-md border font-mono text-base font-semibold transition-colors",
-        v ? "text-background" : "bg-card text-foreground hover:bg-secondary",
-      )}
-      style={v ? { background: tone, borderColor: tone } : { borderColor: "var(--border)" }}
-    >
-      {v}
-    </button>
-  )
+function RawEditor({ raw, onToggle }: { raw: Raw; onToggle?: (group: "code" | number, i: number) => void }) {
+  const Bit = ({ v, onClick, tone, label }: { v: number; onClick?: () => void; tone: string; label: string }) => {
+    const className = cn(
+      "flex h-9 w-7 items-center justify-center rounded-md border font-mono text-base font-semibold transition-colors",
+      v ? "text-background" : "bg-card text-foreground",
+      onClick && !v && "hover:bg-secondary",
+    )
+    const style = v ? { background: tone, borderColor: tone } : { borderColor: "var(--border)" }
+    return onClick ? (
+      <button type="button" onClick={onClick} aria-label={`${label}, currently ${v}. Click to flip.`} className={className} style={style}>
+        {v}
+      </button>
+    ) : (
+      <span aria-label={`${label}: ${v}`} className={className} style={style}>
+        {v}
+      </span>
+    )
+  }
   const groups = [
     { key: "code" as const, name: "code_bit", tone: "var(--rose)", bits: [2, 1, 0], vals: raw.code },
     ...Array.from({ length: T }, (_, k) => {
@@ -158,7 +161,7 @@ function RawEditor({ raw, onToggle }: { raw: Raw; onToggle: (group: "code" | num
           </div>
           <div className="flex gap-1">
             {g.bits.map((i) => (
-              <Bit key={i} v={g.vals[i]} tone={g.tone} label={`${g.name}[${i}]`} onClick={() => onToggle(g.key, i)} />
+              <Bit key={i} v={g.vals[i]} tone={g.tone} label={`${g.name}[${i}]`} onClick={onToggle && (() => onToggle(g.key, i))} />
             ))}
           </div>
         </div>
@@ -320,13 +323,7 @@ export function OutputPipelineLab() {
             {example !== null ? `${example} · ${EXAMPLES[example].label}` : "Edited output (no single inserted error)"}
           </p>
           <CircuitFigure loc={example !== null ? EXAMPLES[example].loc : null} />
-          <RawEditor
-            raw={raw}
-            onToggle={(g, i) => {
-              setExample(null)
-              setRaw((r) => toggleRaw(r, g, i))
-            }}
-          />
+          <RawEditor raw={raw} />
         </div>
         <div className="space-y-3">
           <dl className="space-y-1.5 rounded-xl border border-border bg-secondary/40 p-3 font-mono text-sm">
@@ -356,10 +353,40 @@ export function OutputPipelineLab() {
             </div>
           </dl>
           <SpaceTimeGraph active={active} edges={[]} label="Space-time positions of the hints produced by this output." />
-          <p className="text-xs text-muted-foreground">
-            Click any bit to flip it yourself. Every single error lights up exactly two hints.
-          </p>
         </div>
+      </div>
+    </Panel>
+  )
+}
+
+/** Editable raw output with its process_1 and process_2 strings, for the slide that explains the processing. */
+export function ProcessPlayground() {
+  const [raw, setRaw] = useState<Raw>(() => parseRaw("010 11 00"))
+  const { p1, p2, hints } = useMemo(() => analyse(raw), [raw])
+
+  return (
+    <Panel className="space-y-3 p-4">
+      <RawEditor raw={raw} onToggle={(g, i) => setRaw((r) => toggleRaw(r, g, i))} />
+      <dl className="space-y-1 rounded-xl border border-border bg-secondary/40 p-3 font-mono text-sm">
+        {[
+          ["counts", `'${formatRaw(raw)}'`],
+          ["process_1", `'${p1}'`],
+          ["process_2", `'${p2}'`],
+        ].map(([k, v]) => (
+          <div key={k} className="flex flex-wrap gap-x-3">
+            <dt className="w-24 shrink-0 text-muted-foreground">{k}</dt>
+            <dd className="whitespace-pre text-foreground">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex items-start justify-between gap-3 text-xs leading-relaxed text-muted-foreground">
+        <p>
+          Click any bit to flip it. The ideal output for a stored 0 is{" "}
+          <span className="whitespace-pre font-mono text-foreground">{"'0 0  00 00 00'"}</span>. Any single Pauli error, in a
+          code of any size and any number of rounds, flips it in exactly two places:{" "}
+          <strong className="text-foreground">a pair of hints for each error</strong>.
+        </p>
+        <span className="shrink-0 font-mono text-foreground">{hints.length} hints</span>
       </div>
     </Panel>
   )
