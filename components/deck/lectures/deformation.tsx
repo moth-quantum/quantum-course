@@ -1,0 +1,480 @@
+"use client"
+
+import Link from "next/link"
+import type { Lecture } from "../types"
+import { Lead, Formula, Bullets, TwoCol, Card, Callout, Term, Tex } from "../primitives"
+import { MajoranaExplorer, MajoranaLegend, splitCentre } from "@/components/qec/majorana-lattice"
+import { BraidLab, LinkingLab, MinimalBraidLab } from "@/components/qec/majorana-labs"
+
+const B1 = "Block I · Code deformation"
+const B2 = "Block II · Matching codes"
+const B3 = "Block III · Anyons"
+const B4 = "Block IV · Majorana modes"
+const B5 = "Block V · Braiding by deformation"
+
+export const deformationLecture: Lecture = {
+  id: "qec4",
+  tag: "CD",
+  title: "Code deformation & anyon braiding",
+  subtitle:
+    "Change the code by measuring new checks, and use it to create, move and braid Majorana modes in the matching codes.",
+  accent: "var(--cyan)",
+  group: "qec",
+  wip: true,
+  blocks: [
+    "Code deformation: replacing stabilizers by measurement",
+    "Matching codes on trivalent lattices",
+    "Fermions on strings, e and m on plaquettes",
+    "Majorana modes at the ends of strings",
+    "Teleporting, braiding and fusing Majoranas",
+  ],
+  slides: [
+    {
+      id: "intro",
+      block: B1,
+      title: "Code deformation",
+      subtitle: "The code is not fixed: we can change it as we go",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            So far a code was a fixed set of stabilizers that we measure over and over. In <Term>code deformation</Term> we
+            deliberately measure a <em>new</em> operator. The stabilizer group changes, and with it the code, but the stored
+            information can survive.
+          </Lead>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card title="Move things" tone="cyan">
+              <p className="text-sm text-muted-foreground">
+                Drag holes, boundaries or defects around the lattice, one measurement at a time.
+              </p>
+            </Card>
+            <Card title="Compute" tone="violet">
+              <p className="text-sm text-muted-foreground">
+                Moving defects around each other (braiding) performs logical gates, like lattice surgery does.
+              </p>
+            </Card>
+            <Card title="Stay protected" tone="emerald">
+              <p className="text-sm text-muted-foreground">
+                Every intermediate code is still a stabilizer code, so errors can be detected throughout.
+              </p>
+            </Card>
+          </div>
+          <Callout>
+            Today the defects we move are <Term>Majorana modes</Term>, and moving them around each other gives
+            non-Abelian braiding, built only from two-qubit measurements on an Abelian code.
+          </Callout>
+        </div>
+      ),
+    },
+    {
+      id: "rule",
+      block: B1,
+      title: "One step of deformation",
+      subtitle: "Measuring an operator that anticommutes with a stabilizer",
+      content: (
+        <TwoCol
+          ratio="1.1fr 1fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                Take stabilizers <Tex>{"\\langle S_1, S_2, \\ldots \\rangle"}</Tex> and measure a Pauli <Tex>{"M"}</Tex>. If{" "}
+                <Tex>{"M"}</Tex> anticommutes with some of them, multiply those together until only <Tex>{"S_1"}</Tex>{" "}
+                anticommutes.
+              </Lead>
+              <Formula>{"\\langle S_1, S_2, \\ldots \\rangle \\;\\xrightarrow{\\text{measure } M}\\; \\langle \\pm M, S_2, \\ldots \\rangle"}</Formula>
+              <Bullets
+                items={[
+                  <>
+                    The outcome <Tex>{"\\pm 1"}</Tex> is completely random.
+                  </>,
+                  <>
+                    On <Tex>{"-1"}</Tex>, apply <Tex>{"S_1"}</Tex>. It anticommutes with <Tex>{"M"}</Tex> and commutes with
+                    everything else, so it flips the outcome to <Tex>{"+1"}</Tex>.
+                  </>,
+                  <>
+                    Logical operators that commute with <Tex>{"M"}</Tex> are untouched.
+                  </>,
+                ]}
+              />
+            </div>
+          }
+          right={
+            <div className="space-y-4">
+              <Card title="Example" tone="cyan">
+                <p className="text-sm text-muted-foreground">
+                  Two qubits stabilized by <Tex>{"Z_1 Z_2"}</Tex>. Measure <Tex>{"X_1 X_2"}</Tex>: it commutes, so nothing
+                  changes. Measure <Tex>{"X_1"}</Tex> instead: it anticommutes, so <Tex>{"Z_1 Z_2"}</Tex> is replaced by{" "}
+                  <Tex>{"\\pm X_1"}</Tex>, and on <Tex>{"-1"}</Tex> we apply <Tex>{"Z_1 Z_2"}</Tex> to fix it.
+                </p>
+              </Card>
+              <Callout variant="note">
+                This is exactly the move we will use: measure one two-qubit link, and the pairing of qubits changes.
+              </Callout>
+            </div>
+          }
+        />
+      ),
+    },
+    {
+      id: "lattice",
+      block: B2,
+      title: "Matching codes",
+      subtitle: "A qubit on every vertex of a trivalent lattice",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                Every link is labelled <Tex>{"x"}</Tex>, <Tex>{"y"}</Tex> or <Tex>{"z"}</Tex>, with no two links of the same
+                type touching. Each link carries a two-qubit <Term>link operator</Term>:
+              </Lead>
+              <Formula>{"K_l = \\sigma^\\alpha_j \\sigma^\\alpha_k, \\qquad l = (j,k) \\text{ of type } \\alpha"}</Formula>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                This is the lattice of Kitaev&apos;s honeycomb model. We use the star lattice: the honeycomb with every
+                other vertex replaced by a triangle. It is not bipartite, which lets defects reach every vertex.
+              </p>
+              <MajoranaLegend />
+            </div>
+          }
+          right={<MajoranaExplorer tools={["measure"]} side={false} maxVh={38} showLog={false} />}
+        />
+      ),
+    },
+    {
+      id: "stabilizers",
+      block: B2,
+      title: "Plaquettes and strings",
+      subtitle: "Two kinds of stabilizer built from links",
+      content: (
+        <div className="space-y-5">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Plaquettes" tone="violet">
+              <Formula>{"W_p \\sim \\prod_{l \\in \\partial p} K_l"}</Formula>
+              <p className="text-sm text-muted-foreground">
+                The product of links around a plaquette. On the honeycomb,{" "}
+                <Tex>{"W_p = \\sigma^x_1 \\sigma^y_2 \\sigma^z_3 \\sigma^x_4 \\sigma^y_5 \\sigma^z_6"}</Tex>. It commutes with
+                every link operator.
+              </p>
+            </Card>
+            <Card title="Strings" tone="cyan">
+              <Formula>{"S_{j,k} \\sim \\prod_{l \\in P(j,k)} K_l"}</Formula>
+              <p className="text-sm text-muted-foreground">
+                Pair up all vertices (a <Term>matching</Term> <Tex>{"M"}</Tex>) and take the product of links along a path
+                between each pair. The simplest choice: every <Tex>{"z"}</Tex> link is a pair, a <Term>dimer</Term>.
+              </p>
+            </Card>
+          </div>
+          <Bullets
+            items={[
+              <>
+                A string anticommutes only with links touching exactly one of its endpoints. Disjoint pairs share no
+                endpoints, so all stabilizers commute.
+              </>,
+              <>
+                <Tex>{"N"}</Tex> qubits give <Tex>{"N/2"}</Tex> plaquettes and <Tex>{"N/2"}</Tex> strings. One relation
+                among them on the torus, <Tex>{"\\prod_{b} W_p \\sim \\prod_{w} W_p \\sim \\prod_M S_{j,k}"}</Tex>, leaves two
+                logical qubits.
+              </>,
+              <>
+                The &quot;even&quot; links (on no string, or on an even number) form loops that two-colour the plaquettes{" "}
+                <Term>black</Term> and <Term>white</Term>. The faint shading on the lattice shows this colouring.
+              </>,
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
+      id: "fermions",
+      block: B3,
+      title: "Fermions on strings",
+      subtitle: "Apply a link operator and two dimers flip",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                A string with <Tex>{"S_{j,k} = -1"}</Tex> holds an anyon <Tex>{"\\varepsilon"}</Tex>. Applying a link
+                operator flips the two strings at its ends: it creates a pair, moves one, or annihilates two.
+              </Lead>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Exchanging two <Tex>{"\\varepsilon"}</Tex>s around three vertices <Tex>{"i, j, k"}</Tex> uses six link
+                operators that collapse to
+              </p>
+              <Formula>{"K_{j,k} K_{i,j} K_{j,k} K_{i,j} = -\\mathbb{1}"}</Formula>
+              <Callout variant="note">
+                The exchange phase is <Tex>{"-1"}</Tex>: <Tex>{"\\varepsilon"}</Tex> is a <Term>fermion</Term>, with{" "}
+                <Tex>{"\\varepsilon \\times \\varepsilon = 1"}</Tex>.
+              </Callout>
+            </div>
+          }
+          right={<MajoranaExplorer tools={["apply", "fermion"]} side={false} maxVh={38} />}
+        />
+      ),
+    },
+    {
+      id: "plaquette-anyons",
+      block: B3,
+      title: "e and m on plaquettes",
+      subtitle: "The same anyon model as the surface code",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                A single-qubit Pauli <Tex>{"\\sigma^\\alpha_j"}</Tex> flips the two plaquettes sharing the{" "}
+                <Tex>{"\\alpha"}</Tex> link at <Tex>{"j"}</Tex>. Anyons on white plaquettes are <Tex>{"e"}</Tex>, on black
+                ones <Tex>{"m"}</Tex>.
+              </Lead>
+              <Bullets
+                items={[
+                  <>Two plaquettes of the same colour: the fermions created come in pairs and can be removed.</>,
+                  <>Different colours: one fermion is always left over.</>,
+                ]}
+              />
+              <Formula>{"e \\times e = m \\times m = \\varepsilon \\times \\varepsilon = 1, \\qquad e \\times m = \\varepsilon"}</Formula>
+              <Callout variant="physics">
+                This is <Tex>{"D(\\mathbb{Z}_2)"}</Tex>, the toric code anyon model. Matching codes are surface codes in
+                disguise.
+              </Callout>
+            </div>
+          }
+          right={<MajoranaExplorer tools={["X", "Y", "Z", "anyon"]} side={false} maxVh={38} />}
+        />
+      ),
+    },
+    {
+      id: "majorana",
+      block: B4,
+      title: "A Majorana mode on every vertex",
+      subtitle: "Kitaev's mapping from qubits to Majoranas",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            Write each qubit with four Majorana operators. Three of them form a <Tex>{"\\mathbb{Z}_2"}</Tex> gauge field{" "}
+            <Tex>{"u_{jk}"}</Tex>; one, <Tex>{"c_j"}</Tex>, stays on the vertex.
+          </Lead>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card title="Links" tone="cyan">
+              <Formula>{"K_l = (i c_j c_k)\\, u_{jk}"}</Formula>
+              <p className="text-sm text-muted-foreground">
+                <Tex>{"i c_j c_k"}</Tex> is the parity of the Dirac mode made from <Tex>{"c_j"}</Tex> and{" "}
+                <Tex>{"c_k"}</Tex>.
+              </p>
+            </Card>
+            <Card title="Strings" tone="violet">
+              <Formula>{"S_{j,k} \\sim (i c_j c_k) \\prod_{P(j,k)} u"}</Formula>
+              <p className="text-sm text-muted-foreground">
+                Since <Tex>{"c^2 = 1"}</Tex>, everything in the middle cancels: only the endpoints remain.
+              </p>
+            </Card>
+            <Card title="Plaquettes" tone="emerald">
+              <Formula>{"W_p \\sim \\prod_{\\partial p} u"}</Formula>
+              <p className="text-sm text-muted-foreground">Pure gauge field: no Majoranas at all.</p>
+            </Card>
+          </div>
+          <Callout>
+            With no plaquette anyons around, a string stabilizer is just the fermion parity of the two Majoranas at its
+            ends. The stabilizer state is a pairing of all the Majoranas, each pair with a definite parity.
+          </Callout>
+        </div>
+      ),
+    },
+    {
+      id: "computational",
+      block: B4,
+      title: "Computational Majoranas",
+      subtitle: "Remove a string stabilizer, and its ends become unpaired",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                Drop some string stabilizers from the code. Their endpoints are now unpaired{" "}
+                <Term>computational Majoranas</Term>; the rest are <Term>background pairs</Term>.
+              </Lead>
+              <Bullets
+                items={[
+                  <>
+                    <Tex>{"2n"}</Tex> unpaired Majoranas give <Tex>{"n"}</Tex> Dirac modes: a <Tex>{"2^n"}</Tex>-dimensional
+                    space, <Tex>{"2^{n-1}"}</Tex> at fixed total parity.
+                  </>,
+                  <>
+                    Different pairings of the same Majoranas are different bases for that space, just like{" "}
+                    <Tex>{"Z"}</Tex> and <Tex>{"X"}</Tex>.
+                  </>,
+                  <>
+                    These are <Term>twist defects</Term>, but we never deform the lattice: the Majoranas are always there,
+                    we only change which ones are paired.
+                  </>,
+                ]}
+              />
+            </div>
+          }
+          right={<MajoranaExplorer tools={["release", "measure"]} side={false} maxVh={38} />}
+        />
+      ),
+    },
+    {
+      id: "teleport",
+      block: B5,
+      title: "Teleporting a Majorana",
+      subtitle: "One link measurement moves it across a background pair",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                A computational Majorana sits on vertex <Tex>{"i"}</Tex>, next to a background pair <Tex>{"(j,k)"}</Tex>.
+                Measure <Tex>{"K_{i,j}"}</Tex>:
+              </Lead>
+              <Formula>{"S_{j,k} \\;\\xrightarrow{\\text{measure } K_{i,j}}\\; S_{i,j} = \\pm K_{i,j}"}</Formula>
+              <Bullets
+                items={[
+                  <>
+                    The background pair is now <Tex>{"(i,j)"}</Tex>, and the Majorana has jumped to <Tex>{"k"}</Tex>.
+                  </>,
+                  <>
+                    On <Tex>{"-1"}</Tex>, a fermion sits on the new pair and on the moved Majorana. Applying{" "}
+                    <Tex>{"K_{j,k}"}</Tex> removes both: the deformation fix from Block I.
+                  </>,
+                ]}
+              />
+              <Callout variant="note">
+                Turn the fix rate down and watch fermions get left behind on the trail.
+              </Callout>
+            </div>
+          }
+          right={
+            <MajoranaExplorer
+              tools={["majorana", "release"]}
+              setup={splitCentre}
+              showFix
+              side={false} maxVh={38}
+              showLog={false}
+            />
+          }
+        />
+      ),
+    },
+    {
+      id: "exchange",
+      block: B5,
+      title: "Exchanging two Majoranas",
+      subtitle: "Three teleportation runs, and the background pairs end where they started",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            To exchange Majoranas <Tex>{"j"}</Tex> and <Tex>{"j+1"}</Tex>: park <Tex>{"j"}</Tex> on a spare vertex{" "}
+            <Tex>{"k"}</Tex>, move <Tex>{"j+1"}</Tex> to <Tex>{"j"}</Tex>, then move the parked one to <Tex>{"j+1"}</Tex>.
+            Writing each step as a product of projectors <Tex>{"(1 + K_l)"}</Tex>:
+          </Lead>
+          <Formula>{"U \\propto \\prod_{l \\in O}(1+K_l) \\prod_{l \\in B}(1+K_l) \\prod_{l \\in b}(1+K_l)"}</Formula>
+          <p className="text-base leading-relaxed text-foreground/90">
+            Because the background is the same before and after, every term that disturbs it is projected away. Only the
+            identity and the loop of blue links survive, and that loop is the parity <Tex>{"\\pi_{j,j+1}"}</Tex>:
+          </p>
+          <Formula>{"U = \\frac{1 + i \\pi_{j,j+1}}{\\sqrt{2}}, \\qquad U^\\dagger = \\frac{1 - i \\pi_{j,j+1}}{\\sqrt{2}} \\;\\text{(mirror image)}"}</Formula>
+          <Callout>
+            Up to a global phase <Tex>{"e^{i\\pi/8}"}</Tex> this is exactly the braid of two Majoranas. The code is
+            Abelian, but the defects we made in it are non-Abelian.
+          </Callout>
+        </div>
+      ),
+    },
+    {
+      id: "braid-lab",
+      block: B5,
+      title: "Braiding on the lattice",
+      subtitle: "Exchange the inner Majoranas of two pairs, then fuse",
+      content: (
+        <div className="space-y-4">
+          <Lead>
+            Start with two pairs, both without a fermion: <Tex>{"|{+},{+}\\rangle"}</Tex>. One exchange gives{" "}
+            <Tex>{"R|{+},{+}\\rangle = (|{+},{+}\\rangle + i|{-},{-}\\rangle)/\\sqrt{2}"}</Tex>. Two give{" "}
+            <Tex>{"|{-},{-}\\rangle"}</Tex>.
+          </Lead>
+          <BraidLab />
+        </div>
+      ),
+    },
+    {
+      id: "minimal",
+      block: B5,
+      title: "The smallest braiding experiment",
+      subtitle: "Three qubits, two entangling measurements",
+      content: (
+        <div className="space-y-4">
+          <Lead>
+            Cut the lattice down to three neighbouring <Tex>{"z"}</Tex> links <Tex>{"A"}</Tex>, <Tex>{"C"}</Tex>,{" "}
+            <Tex>{"B"}</Tex> and the links between them. <Tex>{"A"}</Tex> and <Tex>{"B"}</Tex> are the Majorana pairs and{" "}
+            <Tex>{"C"}</Tex> is the background. Exchange = measure <Tex>{"K_D"}</Tex>, then <Tex>{"K_E"}</Tex>, then{" "}
+            <Tex>{"S = K_C"}</Tex>. Truncated to one qubit per <Tex>{"z"}</Tex> link, this needs only one- and two-qubit
+            measurements.
+          </Lead>
+          <MinimalBraidLab />
+        </div>
+      ),
+    },
+    {
+      id: "linking",
+      block: B5,
+      title: "Fusion remembers linking",
+      subtitle: "Create two pairs from vacuum and fuse them again",
+      content: (
+        <div className="space-y-4">
+          <Lead>
+            Pull a pair of Majoranas out of the vacuum and fuse it back: no fermion. Now pull a second pair through the
+            first one before closing either. The two worldlines are linked, and both pairs fuse to a fermion.
+          </Lead>
+          <LinkingLab />
+        </div>
+      ),
+    },
+    {
+      id: "adiabatic",
+      block: B5,
+      title: "Measurements or Hamiltonians",
+      subtitle: "The same deformation, done slowly",
+      content: (
+        <div className="space-y-5">
+          <TwoCol
+            left={
+              <Card title="Circuit model" tone="cyan">
+                <p className="text-sm text-muted-foreground">
+                  Deform the code by measuring link operators. Random outcomes are fixed with Pauli corrections. This is
+                  what all the labs in this lecture do.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Adiabatic" tone="violet">
+                <Formula>{"H = -J \\sum_{l \\in M} K_l - h \\sum_{l \\notin M} K_l, \\quad h \\ll J"}</Formula>
+                <p className="text-sm text-muted-foreground">
+                  The Abelian phase of the honeycomb model. To move a pair, lower its coupling from <Tex>{"J"}</Tex> to{" "}
+                  <Tex>{"h"}</Tex> and raise the new one. Done slowly, no fermions appear at all.
+                </p>
+              </Card>
+            }
+          />
+          <Callout variant="physics">
+            Matching codes give non-Abelian Majoranas with full topological protection, using only two-qubit
+            interactions. Unlike nanowire Majoranas, they do not rely on fermion parity conservation.
+          </Callout>
+          <p className="text-sm text-muted-foreground">
+            Want to keep playing?{" "}
+            <Link href="/majorana" className="font-medium text-primary underline-offset-4 hover:underline">
+              Open the Majorana lattice demo
+            </Link>
+            . Based on J. R. Wootton, <em>A family of stabilizer codes for D(Z₂) anyons and Majorana modes</em>,
+            arXiv:1501.07779.
+          </p>
+        </div>
+      ),
+    },
+  ],
+}

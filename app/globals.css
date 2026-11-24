@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Quantum lecture theme — deep indigo with violet + cyan accents. */
+:root {
+  color-scheme: dark;
+
+  --background: oklch(0.16 0.025 275);
+  --foreground: oklch(0.95 0.012 260);
+
+  --card: oklch(0.21 0.03 274);
+  --card-foreground: oklch(0.95 0.012 260);
+
+  --popover: oklch(0.2 0.03 274);
+  --popover-foreground: oklch(0.95 0.012 260);
+
+  --primary: oklch(0.68 0.19 293);
+  --primary-foreground: oklch(0.16 0.025 275);
+
+  --secondary: oklch(0.28 0.04 272);
+  --secondary-foreground: oklch(0.95 0.012 260);
+
+  --muted: oklch(0.26 0.03 272);
+  --muted-foreground: oklch(0.72 0.03 268);
+
+  --accent: oklch(0.78 0.13 205);
+  --accent-foreground: oklch(0.16 0.025 275);
+
+  --destructive: oklch(0.62 0.22 20);
+  --destructive-foreground: oklch(0.98 0.01 260);
+
+  --border: oklch(0.32 0.035 272);
+  --input: oklch(0.3 0.035 272);
+  --ring: oklch(0.68 0.19 293);
+
+  /* semantic extras used by widgets */
+  --amber: oklch(0.82 0.14 82);
+  --cyan: oklch(0.78 0.13 205);
+  --violet: oklch(0.68 0.19 293);
+  --emerald: oklch(0.74 0.15 158);
+  --rose: oklch(0.68 0.19 12);
+
+  --chart-1: oklch(0.68 0.19 293);
+  --chart-2: oklch(0.78 0.13 205);
+  --chart-3: oklch(0.82 0.14 82);
+  --chart-4: oklch(0.74 0.15 158);
+  --chart-5: oklch(0.68 0.19 12);
+
+  --radius: 0.75rem;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-amber: var(--amber);
+  --color-cyan: var(--cyan);
+  --color-violet: var(--violet);
+  --color-emerald: var(--emerald);
+  --color-rose: var(--rose);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 40%, transparent);
+  }
+}
+
+/* subtle starfield / grid backdrop */
+.quantum-bg {
+  background-image:
+    radial-gradient(circle at 20% 15%, color-mix(in oklch, var(--violet) 16%, transparent), transparent 45%),
+    radial-gradient(circle at 85% 80%, color-mix(in oklch, var(--cyan) 12%, transparent), transparent 45%),
+    linear-gradient(color-mix(in oklch, var(--border) 25%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--border) 25%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.katex { font-size: 1.05em; }
+.katex-display { margin: 0.25rem 0; }
+
+/* Keep KaTeX readable on dark cards */
+.katex .mord,
+.katex .mbin,
+.katex .mrel,
+.katex .mopen,
+.katex .mclose,
+.katex .mpunct,
+.katex .minner,
+.katex .mop {
+  color: inherit;
+}
