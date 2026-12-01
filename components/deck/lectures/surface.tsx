@@ -170,6 +170,14 @@ export const surfaceLecture: Lecture = {
                   <Term>stabilizers</Term>, and applying one does nothing to a code state.
                 </p>
               </Card>
+              <Card title="Counting logical qubits" tone="amber">
+                <Formula>{"k = n - (\\text{number of independent checks})"}</Formula>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Each independent check halves the space. An <Tex>{"L\\times L"}</Tex> patch has{" "}
+                  <Tex>{"n = L^2 + (L-1)^2"}</Tex> qubits, <Tex>{"L(L-1)"}</Tex> plaquettes and <Tex>{"L(L-1)"}</Tex>{" "}
+                  vertices, so <Tex>{"k = 1"}</Tex>. For <Tex>{"L = 3"}</Tex>: <Tex>{"13 - 6 - 6 = 1"}</Tex>.
+                </p>
+              </Card>
             </div>
           }
           right={<SurfaceLab tools={["inspect"]} decodable={false} initialL={5} />}
@@ -237,7 +245,8 @@ export const surfaceLecture: Lecture = {
               <Card title="Logical Z̄ · measure" tone="rose">
                 <p className="text-sm text-muted-foreground">
                   <Tex>{"\\sigma_z"}</Tex> on every qubit of a top-to-bottom line. The left or right edge works nicely: think
-                  of them as big <em>unenforced plaquettes</em>.
+                  of them as big <em>unenforced plaquettes</em>. Any two top-to-bottom lines differ by the plaquettes
+                  between them, <Tex>{"\\bar Z' = \\bar Z\\prod_{p} B_p"}</Tex>, so they act identically on code states.
                 </p>
               </Card>
               <Card title="Logical X̄ · flip" tone="cyan">
@@ -290,6 +299,14 @@ export const surfaceLecture: Lecture = {
                 It only needs to stretch more than halfway: we would then &quot;correct&quot; the rest of the way. Like the
                 repetition code, but half of a path across a 2D lattice.
               </Callout>
+              <Card title="Code distance d = L" tone="violet">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  The shortest logical operator crosses the patch on <Tex>{"L"}</Tex> qubits, so the distance is{" "}
+                  <Tex>{"d = L"}</Tex> and we correct <Tex>{"\\lfloor (d-1)/2 \\rfloor"}</Tex> errors. At{" "}
+                  <Tex>{"d = 3"}</Tex>, a two-qubit error can share its syndrome with a single flip on the edge: the two
+                  together make <Tex>{"\\bar X"}</Tex>, so no decoder can correct both.
+                </p>
+              </Card>
             </div>
           }
           right={<SurfaceLab tools={["X"]} initialL={5} />}
@@ -446,6 +463,26 @@ export const surfaceLecture: Lecture = {
             }
           />
           <Formula>{"A_v|\\psi\\rangle = |\\psi\\rangle, \\qquad B_p|\\psi\\rangle = |\\psi\\rangle"}</Formula>
+          <TwoCol
+            left={
+              <Card title="Normalisation" tone="amber">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  The vertex checks are independent, so expanding <Tex>{"\\prod_v(I + A_v)"}</Tex> gives{" "}
+                  <Tex>{"2^{V}"}</Tex> distinct basis states, each once. For <Tex>{"L = 3"}</Tex>, <Tex>{"V = 6"}</Tex>:{" "}
+                  <Tex>{"64"}</Tex> states and <Tex>{"N = 1/\\sqrt{64} = 1/8"}</Tex>.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Logical Z̄: +1" tone="violet">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  <Tex>{"\\bar Z"}</Tex> commutes with every <Tex>{"A_v"}</Tex> and leaves <Tex>{"|00\\cdots0\\rangle"}</Tex>{" "}
+                  unchanged, so <Tex>{"\\bar Z|\\bar 0\\rangle = |\\bar 0\\rangle"}</Tex>. Then{" "}
+                  <Tex>{"|\\bar 1\\rangle = \\bar X|\\bar 0\\rangle"}</Tex>.
+                </p>
+              </Card>
+            }
+          />
           <Callout>
             The encoded states are now unique, and give the <Tex>{"0"}</Tex> outcome for all stabilizer measurements.
           </Callout>
@@ -539,11 +576,21 @@ export const surfaceLecture: Lecture = {
             </div>
           }
           right={
-            <Callout variant="note" label="What about the vertices?">
-              Single-qubit <Tex>{"Z"}</Tex> measurements give no information about vertex stabilizers. But any error they
-              would catch is made of <Tex>{"Z"}</Tex>s, which commute with <Tex>{"\\bar Z"}</Tex> and cannot change the result.
-              They don&apos;t need correcting at this point.
-            </Callout>
+            <div className="space-y-4">
+              <Callout variant="note" label="What about the vertices?">
+                Single-qubit <Tex>{"Z"}</Tex> measurements give no information about vertex stabilizers. But any error they
+                would catch is made of <Tex>{"Z"}</Tex>s, which commute with <Tex>{"\\bar Z"}</Tex> and cannot change the
+                result. They don&apos;t need correcting at this point.
+              </Callout>
+              <Card title="Worked example, L = 3" tone="emerald">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Parities down the three columns come out <Tex>{"0, 1, 0"}</Tex>: the raw answers disagree. The final
+                  plaquette syndromes show two defects either side of one qubit in the middle column. Flip it back and all
+                  three columns read <Tex>{"0"}</Tex>: logical <Tex>{"0"}</Tex>. The raw column can depend on where errors
+                  hit; the decoded answer cannot.
+                </p>
+              </Card>
+            </div>
           }
         />
       ),
