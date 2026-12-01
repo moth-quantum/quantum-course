@@ -156,13 +156,43 @@ export function BellMeasureLab() {
 
 /** CX gates from the four qubits of a plaquette (or, with Hadamards, a vertex) into an auxiliary qubit. */
 export function StabilizerCircuit({ type }: { type: "z" | "x" }) {
+  const [mode, setMode] = useState<"hadamard" | "kickback">("hadamard")
+  const kick = type === "x" && mode === "kickback"
   const names = ["i", "j", "k", "l"]
   const y = (r: number) => 30 + r * 38
   const color = type === "z" ? C_P : C_V
-  const xs = [110, 190, 270, 350]
+  const xs = [120, 195, 270, 345]
+  const hBox = (hx: number, hy: number) => (
+    <g key={`${hx}-${hy}`}>
+      <rect x={hx - 11} y={hy - 11} width={22} height={22} rx={3} fill="var(--card)" stroke={color} strokeWidth={1.5} />
+      <text x={hx} y={hy + 5} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={13} fill="var(--foreground)">
+        H
+      </text>
+    </g>
+  )
   return (
     <Panel className="p-4">
-      <svg viewBox="0 0 460 225" className="h-auto w-full" role="img" aria-label={`Circuit measuring a ${type === "z" ? "plaquette ZZZZ" : "vertex XXXX"} operator with four CX gates into an auxiliary qubit.`}>
+      {type === "x" && (
+        <ChipToggle
+          className="mb-2"
+          options={[
+            { value: "hadamard", label: "Hadamards on the code qubits" },
+            { value: "kickback", label: "Phase kickback" },
+          ]}
+          value={mode}
+          onChange={(v) => setMode(v as "hadamard" | "kickback")}
+        />
+      )}
+      <svg
+        viewBox="0 0 460 225"
+        className="h-auto w-full"
+        role="img"
+        aria-label={
+          kick
+            ? "Circuit measuring a vertex XXXX operator: the auxiliary qubit is conjugated by Hadamards and controls an X on each of the four code qubits."
+            : `Circuit measuring a ${type === "z" ? "plaquette ZZZZ" : "vertex XXXX"} operator with four CX gates into an auxiliary qubit.`
+        }
+      >
         {[0, 1, 2, 3, 4].map((r) => (
           <g key={r}>
             <text x={20} y={y(r) + 5} fontFamily="var(--font-mono)" fontSize={15} fill="var(--foreground)">
@@ -176,30 +206,35 @@ export function StabilizerCircuit({ type }: { type: "z" | "x" }) {
         </text>
         {xs.map((x, r) => (
           <g key={r}>
-            {type === "x" && (
+            {type === "x" && !kick && [x - 27, x + 27].map((hx) => hBox(hx, y(r)))}
+            {kick ? (
               <>
-                {[x - 28, x + 28].map((hx) => (
-                  <g key={hx}>
-                    <rect x={hx - 11} y={y(r) - 11} width={22} height={22} rx={3} fill="var(--card)" stroke={color} strokeWidth={1.5} />
-                    <text x={hx} y={y(r) + 5} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={13} fill="var(--foreground)">
-                      H
-                    </text>
-                  </g>
-                ))}
+                <line x1={x} x2={x} y1={y(r) - 11} y2={y(4)} stroke={color} strokeWidth={2} />
+                <circle cx={x} cy={y(4)} r={5} fill={color} />
+                <circle cx={x} cy={y(r)} r={11} fill="var(--card)" stroke={color} strokeWidth={2} />
+                <line x1={x - 11} x2={x + 11} y1={y(r)} y2={y(r)} stroke={color} strokeWidth={2} />
+              </>
+            ) : (
+              <>
+                <line x1={x} x2={x} y1={y(r)} y2={y(4) + 11} stroke={color} strokeWidth={2} />
+                <circle cx={x} cy={y(r)} r={5} fill={color} />
+                <circle cx={x} cy={y(4)} r={11} fill="var(--card)" stroke={color} strokeWidth={2} />
+                <line x1={x - 11} x2={x + 11} y1={y(4)} y2={y(4)} stroke={color} strokeWidth={2} />
               </>
             )}
-            <line x1={x} x2={x} y1={y(r)} y2={y(4) + 11} stroke={color} strokeWidth={2} />
-            <circle cx={x} cy={y(r)} r={5} fill={color} />
-            <circle cx={x} cy={y(4)} r={11} fill="var(--card)" stroke={color} strokeWidth={2} />
-            <line x1={x - 11} x2={x + 11} y1={y(4)} y2={y(4)} stroke={color} strokeWidth={2} />
           </g>
         ))}
-        <rect x={392} y={y(4) - 13} width={30} height={26} rx={4} fill="var(--card)" stroke="var(--foreground)" strokeWidth={1.5} />
-        <path d={`M398 ${y(4) + 6} Q407 ${y(4) - 8} 416 ${y(4) + 6}`} fill="none" stroke="var(--foreground)" strokeWidth={1.3} />
-        <line x1={407} y1={y(4) + 6} x2={414} y2={y(4) - 7} stroke="var(--foreground)" strokeWidth={1.3} />
+        {kick && [78, 385].map((hx) => hBox(hx, y(4)))}
+        <rect x={402} y={y(4) - 13} width={30} height={26} rx={4} fill="var(--card)" stroke="var(--foreground)" strokeWidth={1.5} />
+        <path d={`M408 ${y(4) + 6} Q417 ${y(4) - 8} 426 ${y(4) + 6}`} fill="none" stroke="var(--foreground)" strokeWidth={1.3} />
+        <line x1={417} y1={y(4) + 6} x2={424} y2={y(4) - 7} stroke="var(--foreground)" strokeWidth={1.3} />
       </svg>
       <p className="mt-1 text-center font-mono text-sm text-muted-foreground">
-        {type === "z" ? "a = bᵢ ⊕ bⱼ ⊕ bₖ ⊕ bₗ  (parity of 1s)" : "a = parity of the number of |−⟩s"}
+        {type === "z"
+          ? "a = bᵢ ⊕ bⱼ ⊕ bₖ ⊕ bₗ  (parity of 1s)"
+          : kick
+            ? "|+⟩ controls X on each qubit: the XXXX eigenvalue kicks back as a phase"
+            : "a = parity of the number of |−⟩s"}
       </p>
     </Panel>
   )
@@ -211,7 +246,7 @@ export function StabilizerCircuit({ type }: { type: "z" | "x" }) {
  * Build code states by flipping qubits around vertices (Z basis, protected by plaquettes)
  * or around plaquettes (X basis, protected by vertices). Clicking a qubit makes an error.
  */
-export function CodeFamilyLab({ basis }: { basis: "z" | "x" }) {
+export function CodeFamilyLab({ basis, stacked = false }: { basis: "z" | "x"; stacked?: boolean }) {
   const code = useMemo(() => makeCode(4), [])
   const { n } = code
   const [flips, setFlips] = useState<Set<number>>(new Set())
@@ -252,8 +287,8 @@ export function CodeFamilyLab({ basis }: { basis: "z" | "x" }) {
   const genColor = Z ? C_V : C_P
   return (
     <Panel className="p-5">
-      <div className="grid items-start gap-5 md:grid-cols-[1.25fr_1fr]">
-        <div className="mx-auto w-full max-w-[420px]">
+      <div className={cn("grid items-start gap-5", stacked ? "grid-cols-1" : "md:grid-cols-[1.25fr_1fr]")}>
+        <div className={cn("mx-auto w-full", stacked ? "max-w-[300px]" : "max-w-[420px]")}>
           <SurfaceLattice
             code={code}
             cell={46}
@@ -319,11 +354,17 @@ export function SurfaceLab({
   decodable = true,
   initialL = 5,
   showLogical = true,
+  operators = false,
+  showMatching = false,
 }: {
   tools?: Tool[]
   decodable?: boolean
   initialL?: number
   showLogical?: boolean
+  /** Treat clicks as applying Pauli operators and report whether the product is a logical operator. */
+  operators?: boolean
+  /** After decoding, draw the matching including each defect's virtual boundary node. */
+  showMatching?: boolean
 }) {
   const [L, setL] = useState(initialL)
   const code = useMemo(() => makeCode(L), [L])
@@ -371,7 +412,79 @@ export function SurfaceLab({
   const overlap = new Set([...pk].filter((k) => vk.has(k)))
   const inspecting = tool === "inspect"
 
-  const toolLabels: Record<Tool, string> = { X: "X error", Z: "Z error", Y: "Y error", inspect: "Inspect" }
+  const noun = operators ? "operator" : "error"
+  const toolLabels: Record<Tool, string> = { X: `X ${noun}`, Z: `Z ${noun}`, Y: `Y ${noun}`, inspect: "Inspect" }
+
+  const xLogical = [...Array(L).keys()].filter((t) => xErr.has(key(n, 2 * t, 0))).length % 2 === 1
+  const zLogical = [...Array(L).keys()].filter((t) => zErr.has(key(n, 0, 2 * t))).length % 2 === 1
+  const operatorVerdict = (() => {
+    if (pd.length || vd.length) return { ok: false, text: "Creates defects: not a logical operator" }
+    if (xErr.size === 0 && zErr.size === 0) return { ok: true, text: "Identity" }
+    if (xLogical && zLogical) return { ok: true, text: "Logical Ȳ (up to stabilizers)" }
+    if (xLogical) return { ok: true, text: "Logical X̄ (up to stabilizers)" }
+    if (zLogical) return { ok: true, text: "Logical Z̄ (up to stabilizers)" }
+    return { ok: true, text: "Product of stabilizers: acts as nothing" }
+  })()
+
+  const virtualNode = (sector: "p" | "v", [i, j]: Cell): [number, number] => {
+    const c = sector === "p" ? j : i
+    const side = (c + 1) / 2 <= (n - c) / 2 ? -0.6 : n - 0.4
+    return sector === "p" ? [i, side] : [side, j]
+  }
+  const matchingOverlay =
+    showMatching && decoded
+      ? (pos: (i: number, j: number) => [number, number]) => (
+          <g pointerEvents="none">
+            {(
+              [
+                { d: dX, ds: pd, sector: "p" as const, color: C_P },
+                { d: dZ, ds: vd, sector: "v" as const, color: C_V },
+              ] as const
+            ).map(({ d, ds, sector, color }) =>
+              d ? (
+                <g key={sector}>
+                  {ds.map((c, idx) => {
+                    const [ax, ay] = pos(c[0], c[1])
+                    const [vx, vy] = pos(...virtualNode(sector, c))
+                    const used = d.pairs.some((pr) => pr.a === idx && pr.b === "edge")
+                    return (
+                      <g key={`vn${idx}`}>
+                        <line
+                          x1={ax}
+                          y1={ay}
+                          x2={vx}
+                          y2={vy}
+                          stroke={color}
+                          strokeWidth={used ? 2.5 : 1}
+                          strokeOpacity={used ? 0.9 : 0.35}
+                          strokeDasharray={used ? undefined : "3 3"}
+                        />
+                        <rect
+                          x={vx - 6}
+                          y={vy - 6}
+                          width={12}
+                          height={12}
+                          rx={2}
+                          fill={used ? color : "var(--card)"}
+                          stroke={color}
+                          strokeWidth={1.5}
+                          strokeDasharray={used ? undefined : "2 2"}
+                        />
+                      </g>
+                    )
+                  })}
+                  {d.pairs.map((pr, idx) => {
+                    if (pr.b === "edge") return null
+                    const [x1, y1] = pos(ds[pr.a][0], ds[pr.a][1])
+                    const [x2, y2] = pos(ds[pr.b][0], ds[pr.b][1])
+                    return <line key={`pr${idx}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={2.5} strokeOpacity={0.9} />
+                  })}
+                </g>
+              ) : null,
+            )}
+          </g>
+        )
+      : undefined
 
   return (
     <Panel className="p-5">
@@ -413,6 +526,7 @@ export function SurfaceLab({
             onQubit={inspecting ? undefined : onQubit}
             onPlaquette={inspecting ? (c) => setSel((s) => ({ ...s, p: c })) : undefined}
             onVertex={inspecting ? (c) => setSel((s) => ({ ...s, v: c })) : undefined}
+            overlay={matchingOverlay}
             ariaLabel="Interactive planar surface code. Qubits sit on lattice edges; plaquette and vertex defects light up when errors occur."
           />
         </div>
@@ -444,15 +558,26 @@ export function SurfaceLab({
                   ...(hasX ? [{ color: C_P, label: "plaquette defect (X / Y)" }] : []),
                   ...(hasZ ? [{ color: C_V, label: "vertex defect (Z / Y)" }] : []),
                   ...(decodable ? [{ color: C_FIX, label: "correction", shape: "ring" as const }] : []),
+                  ...(showMatching ? [{ color: "var(--muted-foreground)", label: "virtual boundary node", shape: "square" as const }] : []),
                 ]}
               />
               <div className="grid grid-cols-2 gap-2">
                 {hasX && <Stat label="Plaquette defects" value={pd.length} tone="accent" />}
                 {hasZ && <Stat label="Vertex defects" value={vd.length} tone="bad" />}
               </div>
+              {operators && (
+                <div className="space-y-1.5">
+                  <p className="text-sm text-muted-foreground">
+                    Click qubits to build an operator. Run one along a highlighted band to make a logical operator.
+                  </p>
+                  <Verdict ok={operatorVerdict.ok}>{operatorVerdict.text}</Verdict>
+                </div>
+              )}
+              {!operators && (
               <Slider label="Error probability p" value={p} min={0.01} max={0.2} step={0.01} onChange={setP} format={(v) => `${(v * 100).toFixed(0)}%`} />
+              )}
               <div className="flex flex-wrap gap-2">
-                <Btn onClick={random}>Random errors</Btn>
+                {!operators && <Btn onClick={random}>Random errors</Btn>}
                 {decodable && (
                   <Btn tone="primary" onClick={() => setDecoded((d) => !d)}>
                     {decoded ? "Hide correction" : "Decode (MWPM)"}
@@ -493,32 +618,47 @@ export function SurfaceLab({
 
 /* =============================================================== threshold */
 
-const PS = [0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14, 0.16, 0.18, 0.2]
+const PS = [0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.14, 0.16]
+const P_MAX = 0.16
 const LS = [3, 5, 7] as const
 const L_COLORS: Record<number, string> = { 3: "var(--cyan)", 5: "var(--violet)", 7: "var(--rose)" }
+const Y_MIN = 1e-3
+const Y_MAX = 0.5
+const CHUNK = 200
+const emptyRes = () => ({ 3: PS.map(() => null), 5: PS.map(() => null), 7: PS.map(() => null) }) as Record<number, (number | null)[]>
 
 /** Monte Carlo logical failure rate under independent bit flips, decoded with matching. */
 export function SurfaceThresholdLab() {
-  const [trials, setTrials] = useState(400)
-  const [res, setRes] = useState<Record<number, (number | null)[]>>({ 3: PS.map(() => null), 5: PS.map(() => null), 7: PS.map(() => null) })
+  const [trials, setTrials] = useState(2000)
+  const [res, setRes] = useState<Record<number, (number | null)[]>>(emptyRes)
   const [running, setRunning] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [logScale, setLogScale] = useState(true)
   const cancel = useRef(false)
 
   const run = async () => {
     cancel.current = false
     setRunning(true)
-    const fresh: Record<number, (number | null)[]> = { 3: PS.map(() => null), 5: PS.map(() => null), 7: PS.map(() => null) }
+    setProgress(0)
+    const fresh = emptyRes()
     setRes(fresh)
-    for (let pi = 0; pi < PS.length; pi++) {
+    const total = PS.length * LS.length * trials
+    let done = 0
+    outer: for (let pi = 0; pi < PS.length; pi++) {
       for (const L of LS) {
-        if (cancel.current) break
         const code = makeCode(L)
         let fails = 0
-        for (let t = 0; t < trials; t++) if (decode(code, sampleErrors(code, PS[pi]), "p", 10).logicalFailure) fails++
+        for (let t = 0; t < trials; t += CHUNK) {
+          if (cancel.current) break outer
+          const end = Math.min(trials, t + CHUNK)
+          for (let s = t; s < end; s++) if (decode(code, sampleErrors(code, PS[pi]), "p").logicalFailure) fails++
+          done += end - t
+          setProgress(done / total)
+          await new Promise((r) => setTimeout(r, 0))
+        }
         fresh[L] = [...fresh[L]]
         fresh[L][pi] = fails / trials
         setRes({ ...fresh })
-        await new Promise((r) => setTimeout(r, 0))
       }
     }
     setRunning(false)
@@ -530,23 +670,27 @@ export function SurfaceThresholdLab() {
   const pb = 40
   const pt = 14
   const pr = 14
-  const yMax = 0.5
-  const sx = (p: number) => pl + (p / 0.2) * (W - pl - pr)
-  const sy = (v: number) => pt + (1 - Math.min(v, yMax) / yMax) * (H - pt - pb)
+  const sx = (p: number) => pl + (p / P_MAX) * (W - pl - pr)
+  const frac = (v: number) =>
+    logScale
+      ? (Math.log10(Math.max(v, Y_MIN)) - Math.log10(Y_MIN)) / (Math.log10(Y_MAX) - Math.log10(Y_MIN))
+      : Math.min(v, Y_MAX) / Y_MAX
+  const sy = (v: number) => pt + (1 - frac(v)) * (H - pt - pb)
+  const yTicks = logScale ? [0.001, 0.01, 0.1, 0.5] : [0, 0.1, 0.2, 0.3, 0.4, 0.5]
 
   return (
     <Panel className="p-5">
       <div className="grid items-start gap-5 md:grid-cols-[1.6fr_1fr]">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Logical failure probability versus physical error probability for lattice sizes 3, 5 and 7.">
-          {[0, 0.1, 0.2, 0.3, 0.4, 0.5].map((v) => (
+          {yTicks.map((v) => (
             <g key={v}>
               <line x1={pl} x2={W - pr} y1={sy(v)} y2={sy(v)} stroke="var(--border)" strokeDasharray="3 4" />
               <text x={pl - 8} y={sy(v) + 4} textAnchor="end" fontSize={11} fill="var(--muted-foreground)" fontFamily="var(--font-mono)">
-                {v.toFixed(1)}
+                {logScale ? String(v) : v.toFixed(1)}
               </text>
             </g>
           ))}
-          {[0, 0.05, 0.1, 0.15, 0.2].map((p) => (
+          {[0, 0.04, 0.08, 0.12, 0.16].map((p) => (
             <text key={p} x={sx(p)} y={H - pb + 18} textAnchor="middle" fontSize={11} fill="var(--muted-foreground)" fontFamily="var(--font-mono)">
               {p.toFixed(2)}
             </text>
@@ -560,7 +704,9 @@ export function SurfaceThresholdLab() {
           <line x1={pl} x2={pl} y1={pt} y2={H - pb} stroke="var(--muted-foreground)" />
           <line x1={pl} x2={W - pr} y1={H - pb} y2={H - pb} stroke="var(--muted-foreground)" />
           {LS.map((L) => {
-            const pts = res[L].map((v, k) => (v === null ? null : ([sx(PS[k]), sy(v)] as const))).filter(Boolean) as [number, number][]
+            const pts = res[L]
+              .map((v, k) => (v === null || (logScale && v === 0) ? null : ([sx(PS[k]), sy(v)] as const)))
+              .filter(Boolean) as [number, number][]
             return (
               <g key={L}>
                 <polyline points={pts.map((q) => q.join(",")).join(" ")} fill="none" stroke={L_COLORS[L]} strokeWidth={2.5} />
@@ -575,12 +721,20 @@ export function SurfaceThresholdLab() {
           <Legend items={LS.map((L) => ({ color: L_COLORS[L], label: `L = ${L} (${L * L + (L - 1) * (L - 1)} qubits)` }))} />
           <p className="text-sm text-muted-foreground">
             Independent bit flips with probability <Tex>{"p"}</Tex> on every qubit, perfect measurements, decoded by matching.
-            Below the crossing, bigger lattices win; above it, they lose.
+            Below the crossing, bigger lattices win; above it, they lose. The log scale shows the gap opening up.
           </p>
-          <Slider label="Samples per point" value={trials} min={100} max={1500} step={100} onChange={setTrials} format={(v) => v.toFixed(0)} />
-          <div className="flex gap-2">
+          <ChipToggle
+            options={[
+              { value: "log", label: "Log scale" },
+              { value: "lin", label: "Linear" },
+            ]}
+            value={logScale ? "log" : "lin"}
+            onChange={(v) => setLogScale(v === "log")}
+          />
+          <Slider label="Samples per point" value={trials} min={500} max={10000} step={500} onChange={setTrials} format={(v) => v.toFixed(0)} />
+          <div className="flex items-center gap-3">
             <Btn tone="primary" onClick={run} disabled={running}>
-              {running ? "Simulating…" : "Run simulation"}
+              {running ? `Simulating… ${Math.round(progress * 100)}%` : "Run simulation"}
             </Btn>
             {running && <Btn onClick={() => (cancel.current = true)}>Stop</Btn>}
           </div>

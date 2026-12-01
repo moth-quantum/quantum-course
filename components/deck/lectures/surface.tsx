@@ -9,12 +9,12 @@ import {
   SurfaceLab,
   SurfaceThresholdLab,
 } from "@/components/qec/surface-labs"
+import { CodeStateSuperposition, EquivalentCorrectionFigure, LogicalStringsFigure } from "@/components/qec/surface-figures"
 
 const B1 = "Block I · Parity measurements revisited"
 const B2 = "Block II · A classical code on a lattice"
 const B3 = "Block III · The quantum surface code"
 const B4 = "Block IV · Decoding & the threshold"
-const B5 = "Block V · Topology"
 
 export const surfaceLecture: Lecture = {
   id: "qec2",
@@ -29,7 +29,6 @@ export const surfaceLecture: Lecture = {
     "Plaquettes, vertices & classical encodings",
     "Commuting stabilizers & logical gates",
     "Matching decoders & the threshold",
-    "Topologically ordered states",
   ],
   slides: [
     {
@@ -79,6 +78,14 @@ export const surfaceLecture: Lecture = {
                 <Tex>{"1"}</Tex>. A bit weird and inconsistent, but oh well.
               </p>
               <Formula>{"XZ = -ZX"}</Formula>
+              <Card title="Gate and observable at once" tone="violet">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Paulis are <Term>Hermitian</Term> (<Tex>{"P^\\dagger = P"}</Tex>), so they are observables, and{" "}
+                  <Term>unitary</Term> (<Tex>{"P^\\dagger P = I"}</Tex>), so they are gates. Read <Tex>{"Z"}</Tex> as a gate
+                  and it flips the phase of <Tex>{"|1\\rangle"}</Tex>; read it as a measurement and its eigenstates are the
+                  outcomes, its eigenvalues <Tex>{"\\pm1"}</Tex> the labels.
+                </p>
+              </Card>
             </div>
           }
           right={
@@ -113,6 +120,10 @@ export const surfaceLecture: Lecture = {
             }
             right={<Formula>{"(Z\\otimes Z)(X\\otimes X) = (ZX)\\otimes(ZX) = (X\\otimes X)(Z\\otimes Z)"}</Formula>}
           />
+          <div className="grid gap-3 md:grid-cols-2">
+            <Formula>{"|\\Phi^\\pm\\rangle = \\tfrac{1}{\\sqrt2}\\big(|00\\rangle \\pm |11\\rangle\\big)\\quad ZZ{=}{+}1,\\; XX{=}{\\pm}1"}</Formula>
+            <Formula>{"|\\Psi^\\pm\\rangle = \\tfrac{1}{\\sqrt2}\\big(|01\\rangle \\pm |10\\rangle\\big)\\quad ZZ{=}{-}1,\\; XX{=}{\\pm}1"}</Formula>
+          </div>
           <p className="text-base leading-relaxed text-foreground/90">
             A <Tex>{"ZZ"}</Tex> measurement is not two individual <Tex>{"Z"}</Tex> measurements: it measures the parity, and
             preserves entanglement. <Tex>{"ZZ"}</Tex> and <Tex>{"XX"}</Tex> share the Bell basis as eigenbasis, so a state can
@@ -152,6 +163,13 @@ export const surfaceLecture: Lecture = {
                   </>,
                 ]}
               />
+              <Card title="Valid code states" tone="emerald">
+                <Formula>{"B_p|\\psi\\rangle = |\\psi\\rangle,\\qquad A_v|\\psi\\rangle = |\\psi\\rangle\\quad \\forall\\, p, v"}</Formula>
+                <p className="text-sm text-muted-foreground">
+                  The <Term>stabilizer condition</Term>: code states are +1 eigenstates of every check. The checks are the{" "}
+                  <Term>stabilizers</Term>, and applying one does nothing to a code state.
+                </p>
+              </Card>
             </div>
           }
           right={<SurfaceLab tools={["inspect"]} decodable={false} initialL={5} />}
@@ -232,12 +250,11 @@ export const surfaceLecture: Lecture = {
           }
           right={
             <div className="space-y-4">
-              <Formula>{"\\bar Z = \\prod_{q\\,\\in\\,\\text{left edge}} \\sigma_z^q"}</Formula>
-              <Formula>{"\\bar X = \\prod_{q\\,\\in\\,\\text{top edge}} \\sigma_x^q"}</Formula>
+              <CodeFamilyLab basis="z" stacked />
               <Callout>
-                They overlap on exactly one qubit, so <Tex>{"\\bar X\\bar Z = -\\bar Z\\bar X"}</Tex>: they behave like the{" "}
-                <Tex>{"X"}</Tex> and <Tex>{"Z"}</Tex> of a qubit. Use the <em>Logical X̄</em> button in the previous lab to jump
-                between the two families.
+                <Tex>{"\\bar Z"}</Tex> and <Tex>{"\\bar X"}</Tex> overlap on exactly one qubit, so{" "}
+                <Tex>{"\\bar X\\bar Z = -\\bar Z\\bar X"}</Tex>: they behave like the <Tex>{"X"}</Tex> and <Tex>{"Z"}</Tex> of a
+                qubit. Press <em>Logical X̄</em> to jump between the two families.
               </Callout>
             </div>
           }
@@ -280,6 +297,42 @@ export const surfaceLecture: Lecture = {
       ),
     },
     {
+      id: "classes",
+      block: B2,
+      title: "Sometimes we get it wrong",
+      subtitle: "Being wrong by a stabilizer is the same as being right",
+      content: (
+        <TwoCol
+          ratio="1fr 1.2fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                Two defects diagonally apart could come from two flips one way round the plaquette, or two the other way. Guess
+                the wrong one and error times correction is <Tex>{"XXXX"}</Tex> around a vertex: a stabilizer.
+              </Lead>
+              <p className="text-base leading-relaxed text-foreground/90">
+                By the stabilizer condition, stabilizers act as nothing on code states. So we only need the right{" "}
+                <Term>equivalence class</Term> of errors, not the exact one.
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Card title="Right class" tone="emerald">
+                  <Formula>{"E\\cdot C = \\prod A_v"}</Formula>
+                </Card>
+                <Card title="Wrong class" tone="rose">
+                  <Formula>{"E\\cdot C = \\Big(\\prod A_v\\Big)\\,\\bar X"}</Formula>
+                </Card>
+              </div>
+              <Callout variant="warn">
+                With many errors stretching almost halfway across, our best guess can differ from reality by a line from left to
+                right. Then we have silently applied a logical operation.
+              </Callout>
+            </div>
+          }
+          right={<EquivalentCorrectionFigure />}
+        />
+      ),
+    },
+    {
       id: "vertex",
       block: B2,
       title: "The vertex syndrome and phase flips",
@@ -290,7 +343,7 @@ export const surfaceLecture: Lecture = {
             ratio="1.2fr 1fr"
             left={
               <Lead>
-                Vertices count the parity of <Tex>{"|-\\rangle"}</Tex>s. Logical <Tex>{"+"}</Tex> is <Tex>{"|+\\rangle"}</Tex>{" "}
+                Valid code states now need even vertex parity too. Vertices count the parity of <Tex>{"|-\\rangle"}</Tex>s. Logical <Tex>{"+"}</Tex> is <Tex>{"|+\\rangle"}</Tex>{" "}
                 everywhere; flipping around plaquettes generates its family, all with even parity along left-to-right lines.
                 A top-to-bottom line of <Tex>{"|-\\rangle"}</Tex>s gives logical <Tex>{"-"}</Tex>. Plaquettes and vertices
                 swap roles, and <Tex>{"0,1"}</Tex> become <Tex>{"+,-"}</Tex>.
@@ -323,6 +376,7 @@ export const surfaceLecture: Lecture = {
               </p>
             </Card>
           </div>
+          <LogicalStringsFigure />
           <Lead>
             In one encoding <Tex>{"Z"}</Tex> is the measurement and <Tex>{"X"}</Tex> the unitary, in the other it&apos;s the
             opposite way round. Yet the operators are exactly the same strings.
@@ -356,11 +410,12 @@ export const surfaceLecture: Lecture = {
                   <>
                     <Tex>{"Y \\sim XZ"}</Tex>, so both together detect <Tex>{"Y"}</Tex> errors.
                   </>,
+                  "Logical operators are the strings that trigger no check at all.",
                 ]}
               />
             </div>
           }
-          right={<SurfaceLab tools={["inspect", "X", "Z", "Y"]} decodable={false} initialL={5} />}
+          right={<SurfaceLab tools={["inspect", "X", "Z", "Y"]} decodable={false} initialL={5} operators />}
         />
       ),
     },
@@ -372,6 +427,7 @@ export const surfaceLecture: Lecture = {
       content: (
         <div className="space-y-5">
           <Formula>{"|\\bar 0\\rangle \\propto |\\text{all } 0\\rangle + |\\text{flips around one vertex}\\rangle + \\cdots \\;\\propto\\; \\prod_v \\big(I + A_v\\big)\\,|00\\cdots0\\rangle"}</Formula>
+          <CodeStateSuperposition />
           <TwoCol
             left={
               <Card title="Plaquettes: +1" tone="cyan">
@@ -493,33 +549,6 @@ export const surfaceLecture: Lecture = {
       ),
     },
     {
-      id: "classes",
-      block: B4,
-      title: "Decoding: equivalence classes of errors",
-      subtitle: "We only need the right class, not the exact error",
-      content: (
-        <div className="space-y-5">
-          <Lead>
-            Two defects diagonally apart could come from two flips one way round the plaquette, or two the other way. If we
-            guess wrong, error times correction is <Tex>{"ZZZZ"}</Tex> around a plaquette: a stabilizer, which acts as
-            nothing on our states.
-          </Lead>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card title="Right class" tone="emerald">
-              <Formula>{"E\\cdot C = \\prod B_p"}</Formula>
-            </Card>
-            <Card title="Wrong class" tone="rose">
-              <Formula>{"E\\cdot C = \\Big(\\prod B_p\\Big)\\,\\bar Z"}</Formula>
-            </Card>
-          </div>
-          <Callout variant="warn">
-            With many errors stretching almost halfway across, our best guess can differ from reality by a line from top to
-            bottom. Then we have silently applied a logical operation.
-          </Callout>
-        </div>
-      ),
-    },
-    {
       id: "mwpm",
       block: B4,
       title: "Matching with virtual boundary nodes",
@@ -537,15 +566,16 @@ export const surfaceLecture: Lecture = {
                   <>
                     <Tex>{"X"}</Tex> and <Tex>{"Z"}</Tex> errors can be decoded by two independent matchings.
                   </>,
+                  "The matching only has to land in the right equivalence class, not reproduce the exact error.",
                 ]}
               />
               <Callout variant="note">
                 Two defects near opposite edges: each to its edge costs 1+1, to each other 6. Two defects near the middle: 2
-                to each other, 3+3 to the edges.
+                to each other, 3+3 to the edges. Decode to see the solid edges chosen, and the dashed squares left unused.
               </Callout>
             </div>
           }
-          right={<SurfaceLab tools={["X", "Z", "Y"]} initialL={7} />}
+          right={<SurfaceLab tools={["X", "Z", "Y"]} initialL={7} showMatching />}
         />
       ),
     },
@@ -601,35 +631,8 @@ export const surfaceLecture: Lecture = {
       ),
     },
     {
-      id: "topological",
-      block: B5,
-      title: "Topologically ordered states",
-      subtitle: "Exotic many-body entanglement, sustained by measurement",
-      content: (
-        <div className="space-y-5">
-          <Lead>
-            The logical <Tex>{"0"}</Tex>, the logical <Tex>{"1"}</Tex> and every superposition of them are highly entangled
-            states: examples of <Term>topologically ordered states</Term>.
-          </Lead>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card title="Aren't they hard to make?" tone="violet">
-              <p className="text-sm text-muted-foreground">
-                The syndrome measurements we make to detect errors naturally create and sustain them.
-              </p>
-            </Card>
-            <Card title="The real challenge" tone="amber">
-              <p className="text-sm text-muted-foreground">
-                Building a big lattice and doing these measurements accurately enough. That&apos;s what we&apos;re working
-                towards.
-              </p>
-            </Card>
-          </div>
-        </div>
-      ),
-    },
-    {
       id: "summary",
-      block: B5,
+      block: B4,
       title: "Summary",
       content: (
         <div className="space-y-5">

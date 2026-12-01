@@ -25,7 +25,7 @@ export const deformationLecture: Lecture = {
   blocks: [
     "Code deformation: replacing stabilizers by measurement",
     "Matching codes on trivalent lattices",
-    "Anyons in the surface code, fermions on strings, e and m on plaquettes",
+    "Topological order, anyons in the surface code, fermions on strings, e and m on plaquettes",
     "Majorana modes at the ends of strings",
     "Teleporting, braiding and fusing Majoranas",
   ],
@@ -182,6 +182,34 @@ export const deformationLecture: Lecture = {
               </>,
             ]}
           />
+        </div>
+      ),
+    },
+    {
+      id: "topological",
+      block: B3,
+      title: "Topologically ordered states",
+      subtitle: "Exotic many-body entanglement, sustained by measurement",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            The surface code&apos;s logical <Tex>{"0"}</Tex>, logical <Tex>{"1"}</Tex> and every superposition of them are
+            highly entangled states: examples of <Term>topologically ordered states</Term>. Their excitations are the
+            particles we meet next.
+          </Lead>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Aren't they hard to make?" tone="violet">
+              <p className="text-sm text-muted-foreground">
+                The syndrome measurements we make to detect errors naturally create and sustain them.
+              </p>
+            </Card>
+            <Card title="The real challenge" tone="amber">
+              <p className="text-sm text-muted-foreground">
+                Building a big lattice and doing these measurements accurately enough. That&apos;s what we&apos;re working
+                towards.
+              </p>
+            </Card>
+          </div>
         </div>
       ),
     },
