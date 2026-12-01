@@ -5,6 +5,7 @@ import type { Lecture } from "../types"
 import { Lead, Formula, Bullets, TwoCol, Card, Callout, Term, Tex } from "../primitives"
 import { MajoranaExplorer, MajoranaLegend, splitCentre } from "@/components/qec/majorana-lattice"
 import { BraidLab, LinkingLab, MinimalBraidLab } from "@/components/qec/majorana-labs"
+import { AnyonBraidLab } from "@/components/qec/surface-labs"
 
 const B1 = "Block I · Code deformation"
 const B2 = "Block II · Matching codes"
@@ -24,7 +25,7 @@ export const deformationLecture: Lecture = {
   blocks: [
     "Code deformation: replacing stabilizers by measurement",
     "Matching codes on trivalent lattices",
-    "Fermions on strings, e and m on plaquettes",
+    "Anyons in the surface code, fermions on strings, e and m on plaquettes",
     "Majorana modes at the ends of strings",
     "Teleporting, braiding and fusing Majoranas",
   ],
@@ -181,6 +182,29 @@ export const deformationLecture: Lecture = {
               </>,
             ]}
           />
+        </div>
+      ),
+    },
+    {
+      id: "anyons",
+      block: B3,
+      title: "Anyons in the surface code",
+      subtitle: "A 2D universe has no boson-or-fermion rule",
+      content: (
+        <div className="space-y-4">
+          <TwoCol
+            left={
+              <Formula>{"\\text{3D:}\\;\\; |\\bullet\\,\\bullet\\rangle \\xrightarrow{\\text{full loop}} |\\bullet\\,\\bullet\\rangle \\qquad \\text{2D:}\\;\\; |\\bullet\\,\\bullet\\rangle \\xrightarrow{\\text{full loop}} e^{i\\theta}|\\bullet\\,\\bullet\\rangle"}</Formula>
+            }
+            right={
+              <p className="text-base leading-relaxed text-foreground/90">
+                Defects behave like particles. Braiding a vertex particle around a plaquette applies the stabilizer{" "}
+                <Tex>{"B_p"}</Tex>, so the braiding phase is its eigenvalue: <Tex>{"-1"}</Tex> if a plaquette particle sits
+                inside. Neither bosons nor fermions: <Term>anyons</Term>.
+              </p>
+            }
+          />
+          <AnyonBraidLab />
         </div>
       ),
     },

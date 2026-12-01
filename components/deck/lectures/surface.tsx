@@ -3,7 +3,6 @@
 import type { Lecture } from "../types"
 import { Lead, Formula, Bullets, TwoCol, Card, Callout, Term, Tex } from "../primitives"
 import {
-  AnyonBraidLab,
   BellMeasureLab,
   CodeFamilyLab,
   StabilizerCircuit,
@@ -29,7 +28,8 @@ export const surfaceLecture: Lecture = {
     "Bell states, ZZ and XX measurements",
     "Plaquettes, vertices & classical encodings",
     "Commuting stabilizers & logical gates",
-    "Matching decoders, threshold & anyons",
+    "Matching decoders & the threshold",
+    "Topologically ordered states",
   ],
   slides: [
     {
@@ -711,29 +711,6 @@ export const surfaceLecture: Lecture = {
               </p>
             </Card>
           </div>
-        </div>
-      ),
-    },
-    {
-      id: "anyons",
-      block: B5,
-      title: "Anyons in the surface code",
-      subtitle: "A 2D universe has no boson-or-fermion rule",
-      content: (
-        <div className="space-y-4">
-          <TwoCol
-            left={
-              <Formula>{"\\text{3D:}\\;\\; |\\bullet\\,\\bullet\\rangle \\xrightarrow{\\text{full loop}} |\\bullet\\,\\bullet\\rangle \\qquad \\text{2D:}\\;\\; |\\bullet\\,\\bullet\\rangle \\xrightarrow{\\text{full loop}} e^{i\\theta}|\\bullet\\,\\bullet\\rangle"}</Formula>
-            }
-            right={
-              <p className="text-base leading-relaxed text-foreground/90">
-                Defects behave like particles. Braiding a vertex particle around a plaquette applies the stabilizer{" "}
-                <Tex>{"B_p"}</Tex>, so the braiding phase is its eigenvalue: <Tex>{"-1"}</Tex> if a plaquette particle sits
-                inside. Neither bosons nor fermions: <Term>anyons</Term>.
-              </p>
-            }
-          />
-          <AnyonBraidLab />
         </div>
       ),
     },
