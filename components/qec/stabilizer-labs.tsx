@@ -172,12 +172,12 @@ export function PauliBasisLab() {
       </div>
       <PauliRow label={<Tex>{"\\Pi"}</Tex>} value={err} onChange={setErr} />
       <div className="rounded-lg border border-border bg-secondary/30 p-4 text-center">
-        <Tex>{`\\Pi\\,|{+1},{+1},{+1}\\rangle \\;\\to\\; |${sign(s[0])},${sign(s[1])},${sign(z)}\\rangle`}</Tex>
+        <Tex>{`\\Pi\\,|s_1,s_2,z_L\\rangle = \\Pi\\,|{+1},{+1},{+1}\\rangle \\;\\to\\; |${sign(s[0])},${sign(s[1])},${sign(z)}\\rangle`}</Tex>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Stat label={<Tex>{"s_1"}</Tex>} value={sign(s[0])} tone={s[0] > 0 ? "default" : "bad"} />
         <Stat label={<Tex>{"s_2"}</Tex>} value={sign(s[1])} tone={s[1] > 0 ? "default" : "bad"} />
-        <Stat label={<Tex>{"z"}</Tex>} value={sign(z)} tone={z > 0 ? "default" : "bad"} />
+        <Stat label={<Tex>{"z_L"}</Tex>} value={sign(z)} tone={z > 0 ? "default" : "bad"} />
         <Stat label={<Tex>{"\\text{flips } X_L"}</Tex>} value={xFlip ? "yes" : "no"} tone={xFlip ? "bad" : "default"} />
       </div>
       <Verdict ok={verdict.ok}>{verdict.text}</Verdict>

@@ -203,7 +203,7 @@ export const stabilizerLecture: Lecture = {
           left={
             <div className="space-y-4">
               <Formula>{"\\Pi_{i_1 \\ldots i_n} = \\sigma_{i_1} \\otimes \\cdots \\otimes \\sigma_{i_n}, \\qquad i_j \\in \\{0, x, y, z\\}"}</Formula>
-              <Formula>{"\\Pi\\,|s_1, \\ldots, s_{n-k}, z_1, \\ldots, z_k\\rangle = |s_1', \\ldots, s_{n-k}', z_1', \\ldots, z_k'\\rangle"}</Formula>
+              <Formula>{"\\Pi\\,|s_1, \\ldots, s_{n-1}, z_L\\rangle = |s_1', \\ldots, s_{n-1}', z_L'\\rangle"}</Formula>
               <Bullets
                 items={[
                   <span key="a">
@@ -211,8 +211,8 @@ export const stabilizerLecture: Lecture = {
                     <Tex>{"s_j' = -s_j"}</Tex>.
                   </span>,
                   <span key="b">
-                    <Tex>{"z_j' = z_j"}</Tex> if <Tex>{"\\Pi"}</Tex> commutes with <Tex>{"Z_j"}</Tex>, otherwise{" "}
-                    <Tex>{"z_j' = -z_j"}</Tex>.
+                    <Tex>{"z_L' = z_L"}</Tex> if <Tex>{"\\Pi"}</Tex> commutes with <Tex>{"Z_L"}</Tex>, otherwise{" "}
+                    <Tex>{"z_L' = -z_L"}</Tex>.
                   </span>,
                 ]}
               />
