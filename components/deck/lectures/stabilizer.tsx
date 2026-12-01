@@ -42,7 +42,6 @@ export const stabilizerLecture: Lecture = {
   subtitle: "One language for the repetition code, the surface code and beyond: commuting Pauli checks and how to measure them.",
   accent: "var(--amber)",
   group: "qec",
-  wip: true,
   blocks: [
     "Stabilizers, stabilizer space & logical Paulis",
     "Pauli basis states & the Pauli twirl",

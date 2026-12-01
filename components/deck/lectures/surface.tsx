@@ -23,7 +23,6 @@ export const surfaceLecture: Lecture = {
   subtitle: "A genuinely quantum code: commuting parity checks on a 2D lattice catch bit flips and phase flips at once.",
   accent: "var(--violet)",
   group: "qec",
-  wip: true,
   blocks: [
     "ZZ and XX measurements",
     "Plaquettes, vertices & classical encodings",
