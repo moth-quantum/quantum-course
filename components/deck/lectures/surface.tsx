@@ -25,7 +25,7 @@ export const surfaceLecture: Lecture = {
   group: "qec",
   wip: true,
   blocks: [
-    "Bell states, ZZ and XX measurements",
+    "ZZ and XX measurements",
     "Plaquettes, vertices & classical encodings",
     "Commuting stabilizers & logical gates",
     "Matching decoders & the threshold",
@@ -35,25 +35,24 @@ export const surfaceLecture: Lecture = {
     {
       id: "intro",
       block: B1,
-      title: "From the repetition code to the surface code",
-      subtitle: "One protection at a time is not enough",
+      title: "From the Shor code to the surface code",
+      subtitle: "Can we do better?",
       content: (
         <div className="space-y-5">
           <Lead>
-            The repetition code, implemented with quantum gates, can detect and correct bit flips <em>or</em> phase flips.
-            Quantum error correction needs both at the same time, so the repetition code is not a good quantum code. The
-            surface code is.
+            The repetition code protects against bit flips <em>or</em> phase flips. Shor&apos;s code concatenates the two
+            and protects against both. It works, but can we do better?
           </Lead>
           <div className="grid gap-4 md:grid-cols-3">
             <Card title="Last time" tone="cyan">
               <p className="text-sm text-muted-foreground">
-                A line of qubits with two-qubit parity checks <Tex>{"Z_jZ_{j+1}"}</Tex> on neighbouring pairs.
+                The logical operators of the repetition code: <Tex>{"\\bar X = X^{\\otimes d}"}</Tex> needs every qubit,
+                while <Tex>{"\\bar Z = Z_j"}</Tex> needs only one.
               </p>
             </Card>
             <Card title="The question" tone="violet">
               <p className="text-sm text-muted-foreground">
-                Can we make parity measurements in the <Tex>{"Z"}</Tex> and <Tex>{"X"}</Tex> bases that don&apos;t fight each
-                other?
+                Can we have complete symmetry between the <Tex>{"Z"}</Tex> and <Tex>{"X"}</Tex> bases?
               </p>
             </Card>
             <Card title="Today" tone="rose">
@@ -62,92 +61,6 @@ export const surfaceLecture: Lecture = {
               </p>
             </Card>
           </div>
-          <Callout>Quantum error correcting codes are defined by the measurements we make.</Callout>
-        </div>
-      ),
-    },
-    {
-      id: "bell",
-      block: B1,
-      title: "The Bell states and their parities",
-      subtitle: "Every combination of even and odd, in both bases",
-      content: (
-        <TwoCol
-          ratio="1.15fr 1fr"
-          left={
-            <div className="space-y-4">
-              <Formula>{"|\\Phi^\\pm\\rangle = \\tfrac{1}{\\sqrt2}\\big(|00\\rangle \\pm |11\\rangle\\big),\\quad |\\Psi^\\pm\\rangle = \\tfrac{1}{\\sqrt2}\\big(|01\\rangle \\pm |10\\rangle\\big)"}</Formula>
-              <Formula>{"|\\Phi^+\\rangle = \\tfrac{1}{\\sqrt2}\\big(|{+}{+}\\rangle + |{-}{-}\\rangle\\big),\\quad |\\Phi^-\\rangle = \\tfrac{1}{\\sqrt2}\\big(|{+}{-}\\rangle + |{-}{+}\\rangle\\big)"}</Formula>
-              <Formula>{"|\\Psi^+\\rangle = \\tfrac{1}{\\sqrt2}\\big(|{+}{+}\\rangle - |{-}{-}\\rangle\\big),\\quad |\\Psi^-\\rangle = \\tfrac{1}{\\sqrt2}\\big(|{-}{+}\\rangle - |{+}{-}\\rangle\\big)"}</Formula>
-            </div>
-          }
-          right={
-            <div className="overflow-hidden rounded-xl border border-border">
-              <table className="w-full text-center">
-                <thead className="bg-secondary/50 text-sm text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">State</th>
-                    <th className="px-3 py-2 font-medium">
-                      <Tex>{"Z"}</Tex> parity
-                    </th>
-                    <th className="px-3 py-2 font-medium">
-                      <Tex>{"X"}</Tex> parity
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="font-mono">
-                  {[
-                    ["\\Phi^+", "even", "even"],
-                    ["\\Phi^-", "even", "odd"],
-                    ["\\Psi^+", "odd", "even"],
-                    ["\\Psi^-", "odd", "odd"],
-                  ].map(([s, z, x]) => (
-                    <tr key={s} className="border-t border-border">
-                      <td className="px-3 py-2.5">
-                        <Tex>{`|${s}\\rangle`}</Tex>
-                      </td>
-                      <td className={z === "even" ? "text-cyan" : "text-rose"}>{z}</td>
-                      <td className={x === "even" ? "text-cyan" : "text-rose"}>{x}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          }
-        />
-      ),
-    },
-    {
-      id: "nodisturb",
-      block: B1,
-      title: "Parity measurements don't disturb superpositions",
-      content: (
-        <div className="space-y-5">
-          <Lead>
-            A parity measurement distinguishes the subspace spanned by <Tex>{"|00\\rangle, |11\\rangle"}</Tex> from the one
-            spanned by <Tex>{"|01\\rangle, |10\\rangle"}</Tex>. It extracts no information about which state within a
-            subspace we have, only something true for both, so it has no reason to disturb a superposition inside it.
-          </Lead>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card title="Outcome 0 · even" tone="cyan">
-              <p className="text-sm text-muted-foreground">
-                <Tex>{"|00\\rangle"}</Tex>, <Tex>{"|11\\rangle"}</Tex>, or any superposition, including{" "}
-                <Tex>{"|\\Phi^+\\rangle"}</Tex> and <Tex>{"|\\Phi^-\\rangle"}</Tex>. Afterwards we still have exactly the same
-                state.
-              </p>
-            </Card>
-            <Card title="Outcome 1 · odd" tone="rose">
-              <p className="text-sm text-muted-foreground">
-                <Tex>{"|01\\rangle"}</Tex>, <Tex>{"|10\\rangle"}</Tex>, or any superposition, including{" "}
-                <Tex>{"|\\Psi^\\pm\\rangle"}</Tex>, which also survive untouched.
-              </p>
-            </Card>
-          </div>
-          <Callout variant="note">
-            Only a superposition of even-parity states <em>with</em> odd-parity states forces the measurement to choose and
-            disturb it. We can think of the measurement in the computational basis or in the Bell basis: both are equally
-            valid.
-          </Callout>
         </div>
       ),
     },

@@ -455,6 +455,91 @@ export const repetitionLecture: Lecture = {
       ),
     },
     {
+      id: "bell",
+      block: B3,
+      title: "The Bell states and their parities",
+      subtitle: "Every combination of even and odd, in both bases",
+      content: (
+        <TwoCol
+          ratio="1.15fr 1fr"
+          left={
+            <div className="space-y-4">
+              <Formula>{"|\\Phi^\\pm\\rangle = \\tfrac{1}{\\sqrt2}\\big(|00\\rangle \\pm |11\\rangle\\big),\\quad |\\Psi^\\pm\\rangle = \\tfrac{1}{\\sqrt2}\\big(|01\\rangle \\pm |10\\rangle\\big)"}</Formula>
+              <Formula>{"|\\Phi^+\\rangle = \\tfrac{1}{\\sqrt2}\\big(|{+}{+}\\rangle + |{-}{-}\\rangle\\big),\\quad |\\Phi^-\\rangle = \\tfrac{1}{\\sqrt2}\\big(|{+}{-}\\rangle + |{-}{+}\\rangle\\big)"}</Formula>
+              <Formula>{"|\\Psi^+\\rangle = \\tfrac{1}{\\sqrt2}\\big(|{+}{+}\\rangle - |{-}{-}\\rangle\\big),\\quad |\\Psi^-\\rangle = \\tfrac{1}{\\sqrt2}\\big(|{-}{+}\\rangle - |{+}{-}\\rangle\\big)"}</Formula>
+            </div>
+          }
+          right={
+            <div className="overflow-hidden rounded-xl border border-border">
+              <table className="w-full text-center">
+                <thead className="bg-secondary/50 text-sm text-muted-foreground">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">State</th>
+                    <th className="px-3 py-2 font-medium">
+                      <Tex>{"Z"}</Tex> parity
+                    </th>
+                    <th className="px-3 py-2 font-medium">
+                      <Tex>{"X"}</Tex> parity
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="font-mono">
+                  {[
+                    ["\\Phi^+", "even", "even"],
+                    ["\\Phi^-", "even", "odd"],
+                    ["\\Psi^+", "odd", "even"],
+                    ["\\Psi^-", "odd", "odd"],
+                  ].map(([s, z, x]) => (
+                    <tr key={s} className="border-t border-border">
+                      <td className="px-3 py-2.5">
+                        <Tex>{`|${s}\\rangle`}</Tex>
+                      </td>
+                      <td className={z === "even" ? "text-cyan" : "text-rose"}>{z}</td>
+                      <td className={x === "even" ? "text-cyan" : "text-rose"}>{x}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          }
+        />
+      ),
+    },
+    {
+      id: "nodisturb",
+      block: B3,
+      title: "Parity measurements don't disturb superpositions",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            A parity measurement distinguishes the subspace spanned by <Tex>{"|00\\rangle, |11\\rangle"}</Tex> from the one
+            spanned by <Tex>{"|01\\rangle, |10\\rangle"}</Tex>. It extracts no information about which state within a
+            subspace we have, only something true for both, so it has no reason to disturb a superposition inside it.
+          </Lead>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Outcome 0 · even" tone="cyan">
+              <p className="text-sm text-muted-foreground">
+                <Tex>{"|00\\rangle"}</Tex>, <Tex>{"|11\\rangle"}</Tex>, or any superposition, including{" "}
+                <Tex>{"|\\Phi^+\\rangle"}</Tex> and <Tex>{"|\\Phi^-\\rangle"}</Tex>. Afterwards we still have exactly the same
+                state.
+              </p>
+            </Card>
+            <Card title="Outcome 1 · odd" tone="rose">
+              <p className="text-sm text-muted-foreground">
+                <Tex>{"|01\\rangle"}</Tex>, <Tex>{"|10\\rangle"}</Tex>, or any superposition, including{" "}
+                <Tex>{"|\\Psi^\\pm\\rangle"}</Tex>, which also survive untouched.
+              </p>
+            </Card>
+          </div>
+          <Callout variant="note">
+            Only a superposition of even-parity states <em>with</em> odd-parity states forces the measurement to choose and
+            disturb it. This is why syndrome measurements leave an encoded superposition like{" "}
+            <Tex>{"\\tfrac{1}{\\sqrt2}(|000\\rangle + |111\\rangle)"}</Tex> intact.
+          </Callout>
+        </div>
+      ),
+    },
+    {
       id: "syndrome",
       block: B3,
       title: "Syndrome measurement",
