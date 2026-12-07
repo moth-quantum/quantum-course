@@ -334,7 +334,7 @@ export function MajoranaLatticeView({
   )
 }
 
-export function MajoranaLegend({ className }: { className?: string }) {
+export function MajoranaLegend({ className, majoranas = true }: { className?: string; majoranas?: boolean }) {
   const item = (swatch: React.ReactNode, text: string) => (
     <li className="flex items-center gap-2">
       {swatch}
@@ -351,7 +351,7 @@ export function MajoranaLegend({ className }: { className?: string }) {
       {item(line(LINK_COLOR.y, 2), "y link")}
       {item(line(LINK_COLOR.z, 2), "z link")}
       {item(line("var(--foreground)", 6, 0.3), "dimer (string stabilizer)")}
-      {item(disc(MAJ_COLOR), "unpaired Majorana")}
+      {majoranas && item(disc(MAJ_COLOR), "unpaired Majorana")}
       {item(disc(FERMION_COLOR), "fermion ψ on a dimer")}
       {item(disc(`color-mix(in oklch, ${E_COLOR} 55%, transparent)`, 12), "e anyon")}
       {item(disc(`color-mix(in oklch, ${M_COLOR} 55%, transparent)`, 12), "m anyon")}
@@ -406,7 +406,7 @@ const TOOLS: { id: ToolId; name: string; target: Exclude<Target, null>; desc: st
 ]
 
 const sign = (m: number) => (m === 1 ? "+1" : "−1")
-const prettyLattice = (n: string) => n.replace("star ", "Star ") + " cells"
+const prettyLattice = (n: string) => n.charAt(0).toUpperCase() + n.slice(1) + " cells"
 
 export type ExplorerSetup = (c: MatchingCode) => void
 
@@ -419,11 +419,13 @@ export function MajoranaExplorer({
   showFix = false,
   showRounds = false,
   showLog = true,
+  showMajoranas = true,
   side = true,
   maxVh = 72,
   className,
 }: {
   maxVh?: number
+  showMajoranas?: boolean
   lattice?: string
   tools?: ToolId[]
   initialTool?: ToolId
@@ -624,9 +626,9 @@ export function MajoranaExplorer({
       <p className="text-xs text-muted-foreground" aria-live="polite">
         {hint ?? `Click a ${T.target === "face" ? "plaquette" : T.target}. The board wraps around at the edges.`}
       </p>
-      <dl className="grid grid-cols-4 gap-2 text-center">
+      <dl className={cn("grid gap-2 text-center", showMajoranas ? "grid-cols-4" : "grid-cols-3")}>
         {[
-          { k: "Majoranas", v: majPairs.length * 2, c: MAJ_COLOR },
+          ...(showMajoranas ? [{ k: "Majoranas", v: majPairs.length * 2, c: MAJ_COLOR }] : []),
           { k: "fermions", v: nf, c: FERMION_COLOR },
           { k: "e", v: ne, c: E_COLOR },
           { k: "m", v: nm, c: M_COLOR },

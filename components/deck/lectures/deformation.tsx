@@ -6,11 +6,12 @@ import { Lead, Formula, Bullets, TwoCol, Card, Callout, Term, Tex } from "../pri
 import { MajoranaExplorer, MajoranaLegend, splitCentre } from "@/components/qec/majorana-lattice"
 import { BraidLab, LinkingLab, MinimalBraidLab } from "@/components/qec/majorana-labs"
 import { AnyonBraidLab } from "@/components/qec/surface-labs"
+import { HoneycombToricLab } from "@/components/qec/honeycomb-toric"
 
-const B1 = "Block I · Code deformation"
-const B2 = "Block II · Matching codes"
-const B3 = "Block III · Anyons"
-const B4 = "Block IV · Majorana modes"
+const B1 = "Block I · Anyons in the toric code"
+const B2 = "Block II · The honeycomb code"
+const B3 = "Block III · Majorana modes"
+const B4 = "Block IV · Code deformation"
 const B5 = "Block V · Braiding by deformation"
 
 export const deformationLecture: Lecture = {
@@ -18,21 +19,353 @@ export const deformationLecture: Lecture = {
   tag: "CD",
   title: "Code deformation & anyon braiding",
   subtitle:
-    "Change the code by measuring new checks, and use it to create, move and braid Majorana modes in the matching codes.",
+    "From toric code anyons to the honeycomb code, then Majorana modes on the star lattice, moved and braided by measuring new checks.",
   accent: "var(--cyan)",
   group: "qec",
   wip: true,
   blocks: [
+    "Topological order and anyons in the toric code",
+    "Links and plaquettes on the honeycomb, and why it is the toric code",
+    "The star lattice and Majorana modes at the ends of strings",
     "Code deformation: replacing stabilizers by measurement",
-    "Matching codes on trivalent lattices",
-    "Topological order, anyons in the surface code, fermions on strings, e and m on plaquettes",
-    "Majorana modes at the ends of strings",
     "Teleporting, braiding and fusing Majoranas",
   ],
   slides: [
     {
-      id: "intro",
+      id: "topological",
       block: B1,
+      title: "Topologically ordered states",
+      subtitle: "Exotic many-body entanglement, sustained by measurement",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            The surface code&apos;s logical <Tex>{"0"}</Tex>, logical <Tex>{"1"}</Tex> and every superposition of them are
+            highly entangled states: examples of <Term>topologically ordered states</Term>. Their excitations are the
+            particles we meet next.
+          </Lead>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Aren't they hard to make?" tone="violet">
+              <p className="text-sm text-muted-foreground">
+                The syndrome measurements we make to detect errors naturally create and sustain them.
+              </p>
+            </Card>
+            <Card title="The real challenge" tone="amber">
+              <p className="text-sm text-muted-foreground">
+                Building a big lattice and doing these measurements accurately enough. That&apos;s what we&apos;re working
+                towards.
+              </p>
+            </Card>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "anyons",
+      block: B1,
+      title: "Anyons in the surface code",
+      subtitle: "A 2D universe has no boson-or-fermion rule",
+      content: (
+        <div className="space-y-4">
+          <TwoCol
+            left={
+              <Formula>{"\\text{3D:}\\;\\; |\\bullet\\,\\bullet\\rangle \\xrightarrow{\\text{full loop}} |\\bullet\\,\\bullet\\rangle \\qquad \\text{2D:}\\;\\; |\\bullet\\,\\bullet\\rangle \\xrightarrow{\\text{full loop}} e^{i\\theta}|\\bullet\\,\\bullet\\rangle"}</Formula>
+            }
+            right={
+              <p className="text-base leading-relaxed text-foreground/90">
+                Defects behave like particles. Braiding a vertex particle around a plaquette applies the stabilizer{" "}
+                <Tex>{"B_p"}</Tex>, so the braiding phase is its eigenvalue: <Tex>{"-1"}</Tex> if a plaquette particle sits
+                inside. Neither bosons nor fermions: <Term>anyons</Term>.
+              </p>
+            }
+          />
+          <AnyonBraidLab />
+        </div>
+      ),
+    },
+    {
+      id: "lattice",
+      block: B2,
+      title: "The honeycomb code",
+      subtitle: "A qubit on every vertex, a two-qubit check on every link",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                Put a qubit on each vertex of the honeycomb. Every link is labelled <Tex>{"x"}</Tex>, <Tex>{"y"}</Tex> or{" "}
+                <Tex>{"z"}</Tex>, with no two links of the same type touching. Each link carries a two-qubit{" "}
+                <Term>link operator</Term>:
+              </Lead>
+              <Formula>{"K_l = \\sigma^\\alpha_j \\sigma^\\alpha_k, \\qquad l = (j,k) \\text{ of type } \\alpha"}</Formula>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                This is the lattice of Kitaev&apos;s honeycomb model. Neighbouring links anticommute, so we cannot measure
+                them all at once. We pick a commuting set: the <Tex>{"z"}</Tex> links, and the plaquettes built from links.
+                Try measuring a few links and watch which outcomes are random.
+              </p>
+              <MajoranaLegend majoranas={false} />
+            </div>
+          }
+          right={
+            <MajoranaExplorer
+              lattice="honeycomb 4x4"
+              tools={["measure"]}
+              side={false}
+              maxVh={38}
+              showLog={false}
+              showMajoranas={false}
+            />
+          }
+        />
+      ),
+    },
+    {
+      id: "stabilizers",
+      block: B2,
+      title: "Plaquettes and strings",
+      subtitle: "Two kinds of stabilizer built from links",
+      content: (
+        <div className="space-y-5">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Plaquettes" tone="violet">
+              <Formula>{"W_p \\sim \\prod_{l \\in \\partial p} K_l"}</Formula>
+              <p className="text-sm text-muted-foreground">
+                The product of the six links around a hexagon. Each qubit appears in two of them, leaving the Pauli of the
+                third, outward link: <Tex>{"W_p = \\sigma^y_1 \\sigma^x_2 \\sigma^z_3 \\sigma^y_4 \\sigma^x_5 \\sigma^z_6"}</Tex>.
+                It commutes with every link operator.
+              </p>
+            </Card>
+            <Card title="Strings" tone="cyan">
+              <Formula>{"S_{j,k} \\sim \\prod_{l \\in P(j,k)} K_l"}</Formula>
+              <p className="text-sm text-muted-foreground">
+                Pair up all vertices (a <Term>matching</Term> <Tex>{"M"}</Tex>) and take the product of links along a path
+                between each pair. The simplest choice: every <Tex>{"z"}</Tex> link is a pair, a <Term>dimer</Term>.
+              </p>
+            </Card>
+          </div>
+          <Bullets
+            items={[
+              <>
+                A string anticommutes only with links touching exactly one of its endpoints. Disjoint pairs share no
+                endpoints, so all stabilizers commute.
+              </>,
+              <>
+                <Tex>{"N"}</Tex> qubits give <Tex>{"N/2"}</Tex> plaquettes and <Tex>{"N/2"}</Tex> strings. One relation
+                among them on the torus, <Tex>{"\\prod_{b} W_p \\sim \\prod_{w} W_p \\sim \\prod_M S_{j,k}"}</Tex>, leaves two
+                logical qubits.
+              </>,
+              <>
+                The &quot;even&quot; links (on no string, or on an even number) form loops that two-colour the plaquettes{" "}
+                <Term>black</Term> and <Term>white</Term>. The faint shading on the lattice shows this colouring.
+              </>,
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
+      id: "honeycomb-toric",
+      block: B2,
+      title: "The honeycomb code is the toric code",
+      subtitle: "Squash every z link to a point",
+      content: (
+        <div className="space-y-4">
+          <Lead>
+            Fix every dimer to <Tex>{"Z_jZ_k = +1"}</Tex>. The two qubits of a dimer then hold only one qubit between them.
+            Squash each <Tex>{"z"}</Tex> link to a point: hexagons become squares, the white rows become vertices and the
+            black rows become plaquettes of a toric code.
+          </Lead>
+          <HoneycombToricLab />
+        </div>
+      ),
+    },
+    {
+      id: "fermions",
+      block: B2,
+      title: "Fermions on strings",
+      subtitle: "Apply a link operator and two dimers flip",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                A string with <Tex>{"S_{j,k} = -1"}</Tex> holds an anyon <Tex>{"\\varepsilon"}</Tex>. Applying a link
+                operator flips the two strings at its ends: it creates a pair, moves one, or annihilates two.
+              </Lead>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Exchanging two <Tex>{"\\varepsilon"}</Tex>s around three vertices <Tex>{"i, j, k"}</Tex> uses six link
+                operators that collapse to
+              </p>
+              <Formula>{"K_{j,k} K_{i,j} K_{j,k} K_{i,j} = -\\mathbb{1}"}</Formula>
+              <Callout variant="note">
+                The exchange phase is <Tex>{"-1"}</Tex>: <Tex>{"\\varepsilon"}</Tex> is a <Term>fermion</Term>, with{" "}
+                <Tex>{"\\varepsilon \\times \\varepsilon = 1"}</Tex>.
+              </Callout>
+            </div>
+          }
+          right={
+            <MajoranaExplorer
+              lattice="honeycomb 4x4"
+              tools={["apply", "fermion"]}
+              side={false}
+              maxVh={38}
+              showMajoranas={false}
+            />
+          }
+        />
+      ),
+    },
+    {
+      id: "plaquette-anyons",
+      block: B2,
+      title: "e and m on plaquettes",
+      subtitle: "The same anyon model as the surface code",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                A single-qubit Pauli <Tex>{"\\sigma^\\alpha_j"}</Tex> flips the two plaquettes sharing the{" "}
+                <Tex>{"\\alpha"}</Tex> link at <Tex>{"j"}</Tex>. Anyons on white plaquettes are <Tex>{"e"}</Tex>, on black
+                ones <Tex>{"m"}</Tex>.
+              </Lead>
+              <Bullets
+                items={[
+                  <>Two plaquettes of the same colour: the fermions created come in pairs and can be removed.</>,
+                  <>Different colours: one fermion is always left over.</>,
+                ]}
+              />
+              <Formula>{"e \\times e = m \\times m = \\varepsilon \\times \\varepsilon = 1, \\qquad e \\times m = \\varepsilon"}</Formula>
+              <Callout variant="physics">
+                This is <Tex>{"D(\\mathbb{Z}_2)"}</Tex>, the toric code anyon model, as the squashing promised. In toric code
+                language, <Tex>{"\\sigma^z_j"}</Tex> is a single-qubit Pauli on the merged qubit, while{" "}
+                <Tex>{"\\sigma^x_j"}</Tex> also breaks a dimer: that broken dimer is the fermion.
+              </Callout>
+            </div>
+          }
+          right={
+            <MajoranaExplorer
+              lattice="honeycomb 4x4"
+              tools={["X", "Y", "Z", "anyon"]}
+              side={false}
+              maxVh={38}
+              showMajoranas={false}
+            />
+          }
+        />
+      ),
+    },
+    {
+      id: "star",
+      block: B3,
+      title: "Another trivalent lattice",
+      subtitle: "The star lattice: same rules, new possibilities",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                Nothing in the construction needed hexagons. Any trivalent lattice whose links can be labelled{" "}
+                <Tex>{"x, y, z"}</Tex> gives a <Term>matching code</Term>: links, plaquettes, and strings between paired
+                vertices.
+              </Lead>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                The star lattice replaces every other vertex of the honeycomb by a triangle. Triangles mean odd loops, so
+                the lattice is not bipartite, and the pairing of vertices can be rearranged freely. That freedom is what
+                lets us create and move <Term>Majorana modes</Term>.
+              </p>
+              <Bullets
+                items={[
+                  <>The strings no longer have to be dimers: any perfect matching of the vertices works.</>,
+                  <>The plaquettes still two-colour, and the anyons are still those of the toric code.</>,
+                ]}
+              />
+              <MajoranaLegend />
+            </div>
+          }
+          right={<MajoranaExplorer tools={["measure", "apply"]} side={false} maxVh={38} showLog={false} />}
+        />
+      ),
+    },
+    {
+      id: "majorana",
+      block: B3,
+      title: "A Majorana mode on every vertex",
+      subtitle: "Kitaev's mapping from qubits to Majoranas",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            Write each qubit with four Majorana operators. Three of them form a <Tex>{"\\mathbb{Z}_2"}</Tex> gauge field{" "}
+            <Tex>{"u_{jk}"}</Tex>; one, <Tex>{"c_j"}</Tex>, stays on the vertex.
+          </Lead>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card title="Links" tone="cyan">
+              <Formula>{"K_l = (i c_j c_k)\\, u_{jk}"}</Formula>
+              <p className="text-sm text-muted-foreground">
+                <Tex>{"i c_j c_k"}</Tex> is the parity of the Dirac mode made from <Tex>{"c_j"}</Tex> and{" "}
+                <Tex>{"c_k"}</Tex>.
+              </p>
+            </Card>
+            <Card title="Strings" tone="violet">
+              <Formula>{"S_{j,k} \\sim (i c_j c_k) \\prod_{P(j,k)} u"}</Formula>
+              <p className="text-sm text-muted-foreground">
+                Since <Tex>{"c^2 = 1"}</Tex>, everything in the middle cancels: only the endpoints remain.
+              </p>
+            </Card>
+            <Card title="Plaquettes" tone="emerald">
+              <Formula>{"W_p \\sim \\prod_{\\partial p} u"}</Formula>
+              <p className="text-sm text-muted-foreground">Pure gauge field: no Majoranas at all.</p>
+            </Card>
+          </div>
+          <Callout>
+            With no plaquette anyons around, a string stabilizer is just the fermion parity of the two Majoranas at its
+            ends. The stabilizer state is a pairing of all the Majoranas, each pair with a definite parity.
+          </Callout>
+        </div>
+      ),
+    },
+    {
+      id: "computational",
+      block: B3,
+      title: "Computational Majoranas",
+      subtitle: "Remove a string stabilizer, and its ends become unpaired",
+      content: (
+        <TwoCol
+          ratio="1fr 1.15fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                Drop some string stabilizers from the code. Their endpoints are now unpaired{" "}
+                <Term>computational Majoranas</Term>; the rest are <Term>background pairs</Term>.
+              </Lead>
+              <Bullets
+                items={[
+                  <>
+                    <Tex>{"2n"}</Tex> unpaired Majoranas give <Tex>{"n"}</Tex> Dirac modes: a <Tex>{"2^n"}</Tex>-dimensional
+                    space, <Tex>{"2^{n-1}"}</Tex> at fixed total parity.
+                  </>,
+                  <>
+                    Different pairings of the same Majoranas are different bases for that space, just like{" "}
+                    <Tex>{"Z"}</Tex> and <Tex>{"X"}</Tex>.
+                  </>,
+                  <>
+                    These are <Term>twist defects</Term>, but we never deform the lattice: the Majoranas are always there,
+                    we only change which ones are paired.
+                  </>,
+                ]}
+              />
+            </div>
+          }
+          right={<MajoranaExplorer tools={["release", "measure"]} side={false} maxVh={38} />}
+        />
+      ),
+    },
+    {
+      id: "intro",
+      block: B4,
       title: "Code deformation",
       subtitle: "The code is not fixed: we can change it as we go",
       content: (
@@ -68,7 +401,7 @@ export const deformationLecture: Lecture = {
     },
     {
       id: "rule",
-      block: B1,
+      block: B4,
       title: "One step of deformation",
       subtitle: "Measuring an operator that anticommutes with a stabilizer",
       content: (
@@ -112,261 +445,6 @@ export const deformationLecture: Lecture = {
               </Callout>
             </div>
           }
-        />
-      ),
-    },
-    {
-      id: "lattice",
-      block: B2,
-      title: "Matching codes",
-      subtitle: "A qubit on every vertex of a trivalent lattice",
-      content: (
-        <TwoCol
-          ratio="1fr 1.15fr"
-          left={
-            <div className="space-y-4">
-              <Lead>
-                Every link is labelled <Tex>{"x"}</Tex>, <Tex>{"y"}</Tex> or <Tex>{"z"}</Tex>, with no two links of the same
-                type touching. Each link carries a two-qubit <Term>link operator</Term>:
-              </Lead>
-              <Formula>{"K_l = \\sigma^\\alpha_j \\sigma^\\alpha_k, \\qquad l = (j,k) \\text{ of type } \\alpha"}</Formula>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                This is the lattice of Kitaev&apos;s honeycomb model. We use the star lattice: the honeycomb with every
-                other vertex replaced by a triangle. It is not bipartite, which lets defects reach every vertex.
-              </p>
-              <MajoranaLegend />
-            </div>
-          }
-          right={<MajoranaExplorer tools={["measure"]} side={false} maxVh={38} showLog={false} />}
-        />
-      ),
-    },
-    {
-      id: "stabilizers",
-      block: B2,
-      title: "Plaquettes and strings",
-      subtitle: "Two kinds of stabilizer built from links",
-      content: (
-        <div className="space-y-5">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card title="Plaquettes" tone="violet">
-              <Formula>{"W_p \\sim \\prod_{l \\in \\partial p} K_l"}</Formula>
-              <p className="text-sm text-muted-foreground">
-                The product of links around a plaquette. On the honeycomb,{" "}
-                <Tex>{"W_p = \\sigma^x_1 \\sigma^y_2 \\sigma^z_3 \\sigma^x_4 \\sigma^y_5 \\sigma^z_6"}</Tex>. It commutes with
-                every link operator.
-              </p>
-            </Card>
-            <Card title="Strings" tone="cyan">
-              <Formula>{"S_{j,k} \\sim \\prod_{l \\in P(j,k)} K_l"}</Formula>
-              <p className="text-sm text-muted-foreground">
-                Pair up all vertices (a <Term>matching</Term> <Tex>{"M"}</Tex>) and take the product of links along a path
-                between each pair. The simplest choice: every <Tex>{"z"}</Tex> link is a pair, a <Term>dimer</Term>.
-              </p>
-            </Card>
-          </div>
-          <Bullets
-            items={[
-              <>
-                A string anticommutes only with links touching exactly one of its endpoints. Disjoint pairs share no
-                endpoints, so all stabilizers commute.
-              </>,
-              <>
-                <Tex>{"N"}</Tex> qubits give <Tex>{"N/2"}</Tex> plaquettes and <Tex>{"N/2"}</Tex> strings. One relation
-                among them on the torus, <Tex>{"\\prod_{b} W_p \\sim \\prod_{w} W_p \\sim \\prod_M S_{j,k}"}</Tex>, leaves two
-                logical qubits.
-              </>,
-              <>
-                The &quot;even&quot; links (on no string, or on an even number) form loops that two-colour the plaquettes{" "}
-                <Term>black</Term> and <Term>white</Term>. The faint shading on the lattice shows this colouring.
-              </>,
-            ]}
-          />
-        </div>
-      ),
-    },
-    {
-      id: "topological",
-      block: B3,
-      title: "Topologically ordered states",
-      subtitle: "Exotic many-body entanglement, sustained by measurement",
-      content: (
-        <div className="space-y-5">
-          <Lead>
-            The surface code&apos;s logical <Tex>{"0"}</Tex>, logical <Tex>{"1"}</Tex> and every superposition of them are
-            highly entangled states: examples of <Term>topologically ordered states</Term>. Their excitations are the
-            particles we meet next.
-          </Lead>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card title="Aren't they hard to make?" tone="violet">
-              <p className="text-sm text-muted-foreground">
-                The syndrome measurements we make to detect errors naturally create and sustain them.
-              </p>
-            </Card>
-            <Card title="The real challenge" tone="amber">
-              <p className="text-sm text-muted-foreground">
-                Building a big lattice and doing these measurements accurately enough. That&apos;s what we&apos;re working
-                towards.
-              </p>
-            </Card>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "anyons",
-      block: B3,
-      title: "Anyons in the surface code",
-      subtitle: "A 2D universe has no boson-or-fermion rule",
-      content: (
-        <div className="space-y-4">
-          <TwoCol
-            left={
-              <Formula>{"\\text{3D:}\\;\\; |\\bullet\\,\\bullet\\rangle \\xrightarrow{\\text{full loop}} |\\bullet\\,\\bullet\\rangle \\qquad \\text{2D:}\\;\\; |\\bullet\\,\\bullet\\rangle \\xrightarrow{\\text{full loop}} e^{i\\theta}|\\bullet\\,\\bullet\\rangle"}</Formula>
-            }
-            right={
-              <p className="text-base leading-relaxed text-foreground/90">
-                Defects behave like particles. Braiding a vertex particle around a plaquette applies the stabilizer{" "}
-                <Tex>{"B_p"}</Tex>, so the braiding phase is its eigenvalue: <Tex>{"-1"}</Tex> if a plaquette particle sits
-                inside. Neither bosons nor fermions: <Term>anyons</Term>.
-              </p>
-            }
-          />
-          <AnyonBraidLab />
-        </div>
-      ),
-    },
-    {
-      id: "fermions",
-      block: B3,
-      title: "Fermions on strings",
-      subtitle: "Apply a link operator and two dimers flip",
-      content: (
-        <TwoCol
-          ratio="1fr 1.15fr"
-          left={
-            <div className="space-y-4">
-              <Lead>
-                A string with <Tex>{"S_{j,k} = -1"}</Tex> holds an anyon <Tex>{"\\varepsilon"}</Tex>. Applying a link
-                operator flips the two strings at its ends: it creates a pair, moves one, or annihilates two.
-              </Lead>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Exchanging two <Tex>{"\\varepsilon"}</Tex>s around three vertices <Tex>{"i, j, k"}</Tex> uses six link
-                operators that collapse to
-              </p>
-              <Formula>{"K_{j,k} K_{i,j} K_{j,k} K_{i,j} = -\\mathbb{1}"}</Formula>
-              <Callout variant="note">
-                The exchange phase is <Tex>{"-1"}</Tex>: <Tex>{"\\varepsilon"}</Tex> is a <Term>fermion</Term>, with{" "}
-                <Tex>{"\\varepsilon \\times \\varepsilon = 1"}</Tex>.
-              </Callout>
-            </div>
-          }
-          right={<MajoranaExplorer tools={["apply", "fermion"]} side={false} maxVh={38} />}
-        />
-      ),
-    },
-    {
-      id: "plaquette-anyons",
-      block: B3,
-      title: "e and m on plaquettes",
-      subtitle: "The same anyon model as the surface code",
-      content: (
-        <TwoCol
-          ratio="1fr 1.15fr"
-          left={
-            <div className="space-y-4">
-              <Lead>
-                A single-qubit Pauli <Tex>{"\\sigma^\\alpha_j"}</Tex> flips the two plaquettes sharing the{" "}
-                <Tex>{"\\alpha"}</Tex> link at <Tex>{"j"}</Tex>. Anyons on white plaquettes are <Tex>{"e"}</Tex>, on black
-                ones <Tex>{"m"}</Tex>.
-              </Lead>
-              <Bullets
-                items={[
-                  <>Two plaquettes of the same colour: the fermions created come in pairs and can be removed.</>,
-                  <>Different colours: one fermion is always left over.</>,
-                ]}
-              />
-              <Formula>{"e \\times e = m \\times m = \\varepsilon \\times \\varepsilon = 1, \\qquad e \\times m = \\varepsilon"}</Formula>
-              <Callout variant="physics">
-                This is <Tex>{"D(\\mathbb{Z}_2)"}</Tex>, the toric code anyon model. Matching codes are surface codes in
-                disguise.
-              </Callout>
-            </div>
-          }
-          right={<MajoranaExplorer tools={["X", "Y", "Z", "anyon"]} side={false} maxVh={38} />}
-        />
-      ),
-    },
-    {
-      id: "majorana",
-      block: B4,
-      title: "A Majorana mode on every vertex",
-      subtitle: "Kitaev's mapping from qubits to Majoranas",
-      content: (
-        <div className="space-y-5">
-          <Lead>
-            Write each qubit with four Majorana operators. Three of them form a <Tex>{"\\mathbb{Z}_2"}</Tex> gauge field{" "}
-            <Tex>{"u_{jk}"}</Tex>; one, <Tex>{"c_j"}</Tex>, stays on the vertex.
-          </Lead>
-          <div className="grid gap-4 md:grid-cols-3">
-            <Card title="Links" tone="cyan">
-              <Formula>{"K_l = (i c_j c_k)\\, u_{jk}"}</Formula>
-              <p className="text-sm text-muted-foreground">
-                <Tex>{"i c_j c_k"}</Tex> is the parity of the Dirac mode made from <Tex>{"c_j"}</Tex> and{" "}
-                <Tex>{"c_k"}</Tex>.
-              </p>
-            </Card>
-            <Card title="Strings" tone="violet">
-              <Formula>{"S_{j,k} \\sim (i c_j c_k) \\prod_{P(j,k)} u"}</Formula>
-              <p className="text-sm text-muted-foreground">
-                Since <Tex>{"c^2 = 1"}</Tex>, everything in the middle cancels: only the endpoints remain.
-              </p>
-            </Card>
-            <Card title="Plaquettes" tone="emerald">
-              <Formula>{"W_p \\sim \\prod_{\\partial p} u"}</Formula>
-              <p className="text-sm text-muted-foreground">Pure gauge field: no Majoranas at all.</p>
-            </Card>
-          </div>
-          <Callout>
-            With no plaquette anyons around, a string stabilizer is just the fermion parity of the two Majoranas at its
-            ends. The stabilizer state is a pairing of all the Majoranas, each pair with a definite parity.
-          </Callout>
-        </div>
-      ),
-    },
-    {
-      id: "computational",
-      block: B4,
-      title: "Computational Majoranas",
-      subtitle: "Remove a string stabilizer, and its ends become unpaired",
-      content: (
-        <TwoCol
-          ratio="1fr 1.15fr"
-          left={
-            <div className="space-y-4">
-              <Lead>
-                Drop some string stabilizers from the code. Their endpoints are now unpaired{" "}
-                <Term>computational Majoranas</Term>; the rest are <Term>background pairs</Term>.
-              </Lead>
-              <Bullets
-                items={[
-                  <>
-                    <Tex>{"2n"}</Tex> unpaired Majoranas give <Tex>{"n"}</Tex> Dirac modes: a <Tex>{"2^n"}</Tex>-dimensional
-                    space, <Tex>{"2^{n-1}"}</Tex> at fixed total parity.
-                  </>,
-                  <>
-                    Different pairings of the same Majoranas are different bases for that space, just like{" "}
-                    <Tex>{"Z"}</Tex> and <Tex>{"X"}</Tex>.
-                  </>,
-                  <>
-                    These are <Term>twist defects</Term>, but we never deform the lattice: the Majoranas are always there,
-                    we only change which ones are paired.
-                  </>,
-                ]}
-              />
-            </div>
-          }
-          right={<MajoranaExplorer tools={["release", "measure"]} side={false} maxVh={38} />}
         />
       ),
     },
