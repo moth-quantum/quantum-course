@@ -1046,7 +1046,119 @@ for j in range(d-1):
               </p>
             </Card>
           </div>
-          <Formula>{"|0_L\\rangle = \\frac{1}{2\\sqrt2}\\big(|000\\rangle+|111\\rangle\\big)^{\\otimes 3}"}</Formula>
+          <Callout>
+            Each code protects against one error type. Shor&apos;s idea (1995) was to put one inside the other.
+          </Callout>
+        </div>
+      ),
+    },
+    {
+      id: "phaseflip",
+      block: B5,
+      title: "The phase-flip code",
+      subtitle: "The repetition code, seen through Hadamards",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            A phase flip on <Tex>{"|{\\pm}\\rangle"}</Tex> acts exactly like a bit flip on <Tex>{"|0\\rangle,|1\\rangle"}</Tex>:
+          </Lead>
+          <Formula>{"Z|{+}\\rangle = |{-}\\rangle,\\qquad Z|{-}\\rangle = |{+}\\rangle,\\qquad HZH = X"}</Formula>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card title="Encode" tone="cyan">
+              <p className="mb-2 text-sm text-muted-foreground">
+                Bit-flip encoder, then <Tex>H</Tex> on every qubit:
+              </p>
+              <Formula>{"\\alpha|0\\rangle+\\beta|1\\rangle \\to \\alpha|{+}{+}{+}\\rangle+\\beta|{-}{-}{-}\\rangle"}</Formula>
+            </Card>
+            <Card title="Measure" tone="violet">
+              <p className="mb-2 text-sm text-muted-foreground">
+                Parities in the X basis instead of the Z basis:
+              </p>
+              <Formula>{"X_0X_1,\\qquad X_1X_2"}</Formula>
+            </Card>
+            <Card title="Correct" tone="emerald">
+              <p className="text-sm text-muted-foreground">
+                Same syndrome table as before: the outcomes point to the qubit with the phase flip. Undo it with{" "}
+                <Tex>Z</Tex> on that qubit.
+              </p>
+            </Card>
+          </div>
+          <Callout variant="warn">
+            The trade-off flips too: now a single <Tex>X</Tex> on one qubit is a logical error. One code alone cannot
+            protect against both error types.
+          </Callout>
+        </div>
+      ),
+    },
+    {
+      id: "shorcode",
+      block: B5,
+      title: "Shor's 9-qubit code",
+      subtitle: "A phase-flip code made of bit-flip codes",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            Encode with the phase-flip code, then encode each of its three qubits with a bit-flip code. Inner blocks
+            catch <Tex>X</Tex> errors, the outer layer catches <Tex>Z</Tex> errors.
+          </Lead>
+          <Formula>{"|0_L\\rangle = \\frac{1}{2\\sqrt2}\\big(|000\\rangle+|111\\rangle\\big)^{\\otimes 3},\\qquad |1_L\\rangle = \\frac{1}{2\\sqrt2}\\big(|000\\rangle-|111\\rangle\\big)^{\\otimes 3}"}</Formula>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Bit-flip checks · 6 of them" tone="cyan">
+              <p className="mb-2 text-sm text-muted-foreground">Two Z parities inside each block of three:</p>
+              <Formula>{"Z_1Z_2,\\ Z_2Z_3,\\quad Z_4Z_5,\\ Z_5Z_6,\\quad Z_7Z_8,\\ Z_8Z_9"}</Formula>
+            </Card>
+            <Card title="Phase-flip checks · 2 of them" tone="violet">
+              <p className="mb-2 text-sm text-muted-foreground">Compare the signs of neighbouring blocks:</p>
+              <Formula>{"X_1X_2X_3X_4X_5X_6,\\qquad X_4X_5X_6X_7X_8X_9"}</Formula>
+            </Card>
+          </div>
+          <Callout variant="note" label="Parameters">
+            9 physical qubits, 1 logical qubit, distance 3: written <Tex>{"[[9,1,3]]"}</Tex>. Logical operators need
+            weight 3, for example <Tex>{"\\bar X = Z_1Z_4Z_7"}</Tex> and <Tex>{"\\bar Z = X_1X_2X_3"}</Tex>.
+          </Callout>
+        </div>
+      ),
+    },
+    {
+      id: "shorcorrect",
+      block: B5,
+      title: "Correcting any single-qubit error",
+      content: (
+        <div className="space-y-5">
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card title="X on one qubit" tone="cyan">
+              <p className="text-sm text-muted-foreground">
+                The two Z checks of its block point to it, exactly as in the bit-flip code. Undo it with <Tex>X</Tex>.
+              </p>
+            </Card>
+            <Card title="Z on one qubit" tone="violet">
+              <p className="text-sm text-muted-foreground">
+                It flips the sign of its whole block. The X checks find <em>which block</em>, not which qubit, and
+                that is enough: <Tex>Z</Tex> on any qubit of that block fixes it.
+              </p>
+            </Card>
+            <Card title="Y on one qubit" tone="rose">
+              <p className="text-sm text-muted-foreground">
+                Since <Tex>{"Y \\propto XZ"}</Tex>, both kinds of check fire. Correct the <Tex>X</Tex> and the{" "}
+                <Tex>Z</Tex> parts separately.
+              </p>
+            </Card>
+          </div>
+          <TwoCol
+            left={
+              <Callout variant="physics" label="Degeneracy">
+                <Tex>{"Z_1"}</Tex> and <Tex>{"Z_2"}</Tex> have the same effect on the code, because{" "}
+                <Tex>{"Z_1Z_2"}</Tex> is a check and leaves code states alone. Different errors can need the same
+                correction, which has no classical analogue.
+              </Callout>
+            }
+            right={
+              <Callout variant="note" label="Any error at all">
+                Any single-qubit error is a combination of <Tex>I, X, Y, Z</Tex>. Measuring the checks collapses it
+                onto one of them, so correcting those four corrects everything, including small rotations.
+              </Callout>
+            }
+          />
           <Callout variant="physics" label="Next time">
             Shor&apos;s code kick-started quantum error correction. Next we meet the <Term>surface code</Term>: the
             generalisation of the repetition code that protects against both bit and phase flips, and the one we
