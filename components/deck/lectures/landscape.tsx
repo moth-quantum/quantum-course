@@ -446,28 +446,6 @@ export const landscapeLecture: Lecture = {
       ),
     },
     {
-      id: "creativity",
-      block: B3,
-      title: "Exploring through creativity",
-      subtitle: "A different audience means a different definition of useful",
-      content: (
-        <>
-          <Lead>
-            Ask a game designer and they will not care whether a tool has an exponential speed-up or is the cheapest
-            option. They care whether it is reliable and does something interesting.
-          </Lead>
-          <Bullets
-            marker="var(--emerald)"
-            items={[
-              <>Creative users imagine approaches that the rigid requirements of pharma or finance never would.</>,
-              <>Tools in the hands of people who already value them give fast feedback and quick iteration.</>,
-              <>Everything they ask for, try and get back from the QPU is data: more context for exploring further.</>,
-            ]}
-          />
-        </>
-      ),
-    },
-    {
       id: "motte",
       block: B3,
       title: "A precedent",
