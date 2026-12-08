@@ -624,7 +624,8 @@ export function MajoranaExplorer({
       )}
       <p className="text-sm leading-relaxed text-muted-foreground">{T.desc}</p>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        {hint ?? `Click a ${T.target === "face" ? "plaquette" : T.target}. The board wraps around at the edges.`}
+        {hint ??
+          `Click a ${T.target === "face" ? "plaquette" : T.target === "link" ? "link operator" : T.target}. The board wraps around at the edges.`}
       </p>
       <dl className={cn("grid gap-2 text-center", showMajoranas ? "grid-cols-4" : "grid-cols-3")}>
         {[
