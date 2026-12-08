@@ -146,7 +146,7 @@ export function QuopLab() {
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Optimistic case: enough magic-state factories that only classical reaction time limits each layer. With a
-          single factory, multiply by hundreds.
+          single factory, multiply by roughly 600 to 3,600 (see the factory-limited table).
         </p>
       </div>
     </div>

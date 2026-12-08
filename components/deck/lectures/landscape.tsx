@@ -41,6 +41,32 @@ function Table({ head, rows, highlight }: { head: string[]; rows: React.ReactNod
   )
 }
 
+const REFS = {
+  proctor: "T. Proctor, O. Hart, O. Widzowski Maupin et al., “Benchmarking the computational power of quantum computers,” arXiv:2609.12146 (2026).",
+  preskill25: "J. Preskill, “Beyond NISQ: The Megaquop Machine,” ACM Trans. Quantum Comput. (2025).",
+  preskill18: "J. Preskill, “Quantum Computing in the NISQ era and beyond,” Quantum 2, 79 (2018).",
+  gross: "Gross et al., “Tour de Gross,” arXiv:2506.03094 (2025); timing analysis in J. Wootton, “FTQC Non-Clifford Gate Overhead: A Summary” (unpublished note, 2026).",
+  ionq: "IonQ, “Fault-Tolerant Quantum Computing with Trapped Ions: The Walking Cat Architecture,” arXiv:2604.19481 (2026).",
+  babbush: "Babbush, Zalcman, Gidney et al., elliptic curve cryptanalysis resource estimates (2026).",
+  riverlane: "C. Erickson, A. Ray, A. V. Ivanov, J. Kunjummen et al., “Quantum computing at the MegaQuOp scale,” arXiv:2611.41716 (2026).",
+  feynman: "R. P. Feynman, “Simulating physics with computers,” Int. J. Theor. Phys. 21, 467 (1982).",
+  shor: "P. W. Shor, “Algorithms for quantum computation: discrete logarithms and factoring,” Proc. 35th FOCS, 124 (1994).",
+  tang: "E. Tang, “A quantum-inspired classical algorithm for recommendation systems,” Proc. 51st STOC, 217 (2019); arXiv:1807.04271.",
+  motta: "M. Motta et al., “Determining eigenstates and thermal states on a quantum computer using quantum imaginary time evolution,” Nat. Phys. 16, 205 (2020).",
+} as const
+
+function Refs({ ids }: { ids: (keyof typeof REFS)[] }) {
+  return (
+    <footer className="mt-auto border-t border-border/60 pt-2">
+      <ol className="flex flex-col gap-0.5 text-xs leading-relaxed text-muted-foreground">
+        {ids.map((id) => (
+          <li key={id}>{REFS[id]}</li>
+        ))}
+      </ol>
+    </footer>
+  )
+}
+
 function Stack({ layers }: { layers: { name: string; body: string; color: string }[] }) {
   return (
     <ol className="flex flex-col gap-2" aria-label="Software stack, top to bottom">
@@ -145,6 +171,7 @@ export const landscapeLecture: Lecture = {
             Fault tolerance changes what is <em>possible</em>, but it also changes the <em>economics</em>. Slow and
             expensive logical cycles favour applications with short circuits and few shots.
           </Callout>
+          <Refs ids={["preskill18", "preskill25"]} />
         </>
       ),
     },
@@ -161,6 +188,7 @@ export const landscapeLecture: Lecture = {
             per cycle is about <Tex>{"1/Q"}</Tex>, and the circuit runs reliably when <Tex>{"V \\ll Q"}</Tex>.
           </Lead>
           <QuopLab />
+          <Refs ids={["preskill25", "riverlane", "babbush", "gross", "ionq"]} />
         </>
       ),
     },
@@ -185,10 +213,10 @@ export const landscapeLecture: Lecture = {
           <Bullets
             items={[
               <>Physical machines are roughly five orders of magnitude short of utility scale (<Tex>{"10^8"}</Tex> to <Tex>{"10^9"}</Tex>).</>,
-              <>At observed doubling rates (1.4 to 2.1 years) that arrives between 2050 and 2070. Hardware roadmaps promise much sooner.</>,
               <>The logical row is post-selected and not a like-for-like comparison, but it shows the scale of the overhead.</>,
             ]}
           />
+          <Refs ids={["proctor"]} />
         </>
       ),
     },
@@ -233,6 +261,7 @@ export const landscapeLecture: Lecture = {
             Reaction-limited operation needs the syndrome cycle, the decoder and logical feedforward all to close
             inside the reaction window. That is the decoding problem from earlier lectures, now with a stopwatch.
           </Callout>
+          <Refs ids={["gross", "ionq", "babbush"]} />
         </>
       ),
     },
@@ -270,6 +299,7 @@ export const landscapeLecture: Lecture = {
             trivially by exact diagonalisation&rdquo;, not &ldquo;beats the best classical method&rdquo;. The authors call
             designing megaquop applications of real interest &ldquo;a significant challenge&rdquo;.
           </Callout>
+          <Refs ids={["riverlane"]} />
         </>
       ),
     },
@@ -303,6 +333,7 @@ export const landscapeLecture: Lecture = {
             up the killer app. One island was founded by Feynman, the other about ten years later. What have we found in
             the thirty years since?
           </Lead>
+          <Refs ids={["feynman", "shor"]} />
         </>
       ),
     },
@@ -323,6 +354,7 @@ export const landscapeLecture: Lecture = {
             efficient classical method for the same task. That classical algorithm never found a use worth its CPU time,
             which suggests no-one would have paid for the QPU time either.
           </Callout>
+          <Refs ids={["tang"]} />
         </>
       ),
     },
@@ -465,6 +497,7 @@ export const landscapeLecture: Lecture = {
             Make many such points, interpolate between them, draw the map, then build the roads. The roads are the
             language.
           </Callout>
+          <Refs ids={["motta"]} />
         </>
       ),
     },
