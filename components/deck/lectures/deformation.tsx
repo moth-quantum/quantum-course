@@ -7,6 +7,7 @@ import { MajoranaExplorer, MajoranaLegend, splitCentre } from "@/components/qec/
 import { BraidLab, LinkingLab, MinimalBraidLab } from "@/components/qec/majorana-labs"
 import { AnyonBraidLab } from "@/components/qec/surface-labs"
 import { HoneycombToricLab } from "@/components/qec/honeycomb-toric"
+import { PlaquetteOperator } from "@/components/qec/plaquette-operator"
 
 const B1 = "Block I · Anyons in the toric code"
 const B2 = "Block II · The honeycomb code"
@@ -175,6 +176,26 @@ export const deformationLecture: Lecture = {
             Squash each <Tex>{"z"}</Tex> link to a point: hexagons become squares, the white rows become vertices and the
             black rows become plaquettes of a toric code.
           </Lead>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Each dimer is one qubit" tone="cyan">
+              <Formula>{"|\\tilde 0\\rangle = |00\\rangle,\\quad |\\tilde 1\\rangle = |11\\rangle"}</Formula>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                <Tex>{"Z_jZ_k = +1"}</Tex> leaves a 2D subspace, which we treat as one effective qubit. Operators that keep
+                us inside it become its Paulis:{" "}
+                <Tex>{"\\tilde Z = Z_j = Z_k,\\; \\tilde X = X_jX_k,\\; \\tilde Y = Y_jX_k"}</Tex>. A lone{" "}
+                <Tex>{"X_j"}</Tex> leaves the subspace, flipping the dimer.
+              </p>
+            </Card>
+            <Card title="Plaquettes become four-qubit checks" tone="violet">
+              <Formula>{"W_p \\;\\mapsto\\; \\pm\\, \\tilde Y_a \\tilde Y_b \\tilde Z_c \\tilde Z_d"}</Formula>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                A dimer lying on the hexagon contributes <Tex>{"\\sigma^y\\sigma^x = \\tilde Y"}</Tex>; a dimer poking out
+                contributes <Tex>{"\\sigma^z = \\tilde Z"}</Tex>. A change of basis on alternate sites turns these into{" "}
+                <Tex>{"\\tilde X^{\\otimes 4}"}</Tex> on white and <Tex>{"\\tilde Z^{\\otimes 4}"}</Tex> on black
+                plaquettes: the toric code. The slider draws exactly this map.
+              </p>
+            </Card>
+          </div>
           <HoneycombToricLab />
         </div>
       ),
@@ -231,6 +252,17 @@ export const deformationLecture: Lecture = {
                 <Tex>{"\\alpha"}</Tex> link at <Tex>{"j"}</Tex>. Anyons on white plaquettes are <Tex>{"e"}</Tex>, on black
                 ones <Tex>{"m"}</Tex>.
               </Lead>
+              <div className="flex items-center gap-4 rounded-lg border border-border bg-card p-3">
+                <PlaquetteOperator className="w-28 shrink-0" />
+                <div className="min-w-0 space-y-1">
+                  <Formula>{"W_p = \\sigma^z_1 \\sigma^x_2 \\sigma^y_3 \\sigma^z_4 \\sigma^x_5 \\sigma^y_6"}</Formula>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Each vertex carries the Pauli of its outward link. <Tex>{"\\sigma^\\alpha_j"}</Tex> anticommutes with{" "}
+                    <Tex>{"W_p"}</Tex> exactly when <Tex>{"j"}</Tex> sits on <Tex>{"p"}</Tex> but its outward link is not{" "}
+                    <Tex>{"\\alpha"}</Tex>: two plaquettes flip.
+                  </p>
+                </div>
+              </div>
               <Bullets
                 items={[
                   <>Two plaquettes of the same colour: the fermions created come in pairs and can be removed.</>,
@@ -286,7 +318,7 @@ export const deformationLecture: Lecture = {
               <MajoranaLegend />
             </div>
           }
-          right={<MajoranaExplorer tools={["measure", "apply"]} side={false} maxVh={38} showLog={false} />}
+          right={<MajoranaExplorer tools={["apply"]} side={false} maxVh={38} showLog={false} />}
         />
       ),
     },
@@ -341,25 +373,36 @@ export const deformationLecture: Lecture = {
                 Drop some string stabilizers from the code. Their endpoints are now unpaired{" "}
                 <Term>computational Majoranas</Term>; the rest are <Term>background pairs</Term>.
               </Lead>
-              <Bullets
-                items={[
-                  <>
-                    <Tex>{"2n"}</Tex> unpaired Majoranas give <Tex>{"n"}</Tex> Dirac modes: a <Tex>{"2^n"}</Tex>-dimensional
-                    space, <Tex>{"2^{n-1}"}</Tex> at fixed total parity.
-                  </>,
-                  <>
-                    Different pairings of the same Majoranas are different bases for that space, just like{" "}
-                    <Tex>{"Z"}</Tex> and <Tex>{"X"}</Tex>.
-                  </>,
-                  <>
-                    These are <Term>twist defects</Term>, but we never deform the lattice: the Majoranas are always there,
-                    we only change which ones are paired.
-                  </>,
-                ]}
-              />
+              <Card title="Counting stabilizers" tone="cyan">
+                <Formula>{"k = N - \\big(\\underbrace{N - n}_{\\text{generators}} - \\underbrace{1}_{\\text{relation}}\\big) = n + 1"}</Formula>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Drop <Tex>{"n"}</Tex> of the <Tex>{"N/2"}</Tex> strings. The relation{" "}
+                  <Tex>{"\\prod_M S \\sim \\prod_b W_p"}</Tex> needs every string, so it is lost; only{" "}
+                  <Tex>{"\\prod_b W_p \\sim \\prod_w W_p"}</Tex> survives. From <Tex>{"k = 2"}</Tex> we go to{" "}
+                  <Tex>{"k = 2 + (n-1)"}</Tex>: the <Tex>{"2n"}</Tex> Majoranas hold <Tex>{"n-1"}</Tex> new qubits.
+                </p>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  <Tex>{"n = 1"}</Tex> opens nothing: <Tex>{"\\prod_b W_p \\prod_{M'} S"}</Tex> still fixes the dropped
+                  string. Total parity stays a stabilizer, so <Tex>{"n = 2"}</Tex> (four Majoranas) is the first new qubit.
+                </p>
+              </Card>
+              <Card title="Anyons around a twist" tone="violet">
+                <Formula>{"\\sigma^x_j\\,\\sigma^y_j\\,\\sigma^z_j = i\\,\\mathbb{1}"}</Formula>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  <Tex>{"\\sigma^\\alpha_j"}</Tex> hops an anyon across the <Tex>{"\\alpha"}</Tex> link at{" "}
+                  <Tex>{"j"}</Tex>. If <Tex>{"j"}</Tex> is unpaired, no string touches it, so all three hops are clean.
+                  They carry the anyon round the three plaquettes at <Tex>{"j"}</Tex>, an odd cycle that cannot be
+                  two-coloured: it returns with its colour swapped, <Tex>{"e \\leftrightarrow m"}</Tex>. On a paired
+                  vertex, two of the hops break the string and emit the <Tex>{"\\varepsilon"}</Tex> that does the swap.
+                </p>
+              </Card>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                These are <Term>twist defects</Term>, but we never deform the lattice: we only change which Majoranas are
+                paired. Release a string, then use <Tex>{"X, Y, Z"}</Tex> on one end to walk an anyon round it.
+              </p>
             </div>
           }
-          right={<MajoranaExplorer tools={["release", "measure"]} side={false} maxVh={38} />}
+          right={<MajoranaExplorer tools={["release", "X", "Y", "Z", "anyon"]} side={false} maxVh={38} />}
         />
       ),
     },
