@@ -92,6 +92,97 @@ function Stack({ layers }: { layers: { name: string; body: string; color: string
   )
 }
 
+const GHZ_QUBITS = ["A", "B", "C", "D"]
+
+function GhzPanel({
+  title,
+  coupling,
+  cnots,
+  color,
+}: {
+  title: string
+  coupling: [number, number][]
+  cnots: [number, number][]
+  color: string
+}) {
+  const rowY = (q: number) => 24 + q * 30
+  const colX = (layer: number) => 70 + layer * 50
+  const nodes = coupling.length === 3 && coupling.every(([a]) => a === 0)
+    ? [{ x: 40, y: 40 }, { x: 10, y: 10 }, { x: 70, y: 10 }, { x: 40, y: 75 }]
+    : [{ x: 5, y: 40 }, { x: 28, y: 40 }, { x: 51, y: 40 }, { x: 74, y: 40 }]
+  return (
+    <figure className="flex flex-1 flex-col gap-2 rounded-xl border border-border bg-card/50 p-3">
+      <figcaption className="font-display text-sm font-semibold" style={{ color }}>
+        {title}
+      </figcaption>
+      <div className="flex items-center gap-3">
+        <svg viewBox="-5 0 90 85" className="w-20 shrink-0 text-foreground" aria-hidden="true">
+          {coupling.map(([a, b]) => (
+            <line key={`${a}${b}`} x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} stroke="currentColor" strokeOpacity={0.4} />
+          ))}
+          {nodes.map((n, i) => (
+            <g key={i}>
+              <circle cx={n.x} cy={n.y} r={7} fill="var(--card)" stroke={color} strokeWidth={1.5} />
+              <text x={n.x} y={n.y + 3} textAnchor="middle" className="fill-foreground font-mono text-[8px]">
+                {GHZ_QUBITS[i]}
+              </text>
+            </g>
+          ))}
+        </svg>
+        <svg
+          viewBox="0 0 260 120"
+          className="w-full text-foreground"
+          role="img"
+          aria-label={`Hadamard on A, then CNOTs ${cnots.map(([c, t]) => `${GHZ_QUBITS[c]} to ${GHZ_QUBITS[t]}`).join(", ")}.`}
+        >
+          {GHZ_QUBITS.map((q, i) => (
+            <g key={q}>
+              <text x={8} y={rowY(i) + 4} className="fill-muted-foreground font-mono text-[10px]">
+                {q}
+              </text>
+              <line x1={22} x2={250} y1={rowY(i)} y2={rowY(i)} stroke="currentColor" strokeOpacity={0.35} />
+            </g>
+          ))}
+          <rect x={30} y={rowY(0) - 9} width={18} height={18} rx={3} fill="var(--card)" stroke={color} strokeWidth={1.5} />
+          <text x={39} y={rowY(0) + 4} textAnchor="middle" className="fill-foreground font-mono text-[10px]">
+            H
+          </text>
+          {cnots.map(([c, t], i) => {
+            const x = colX(i + 1)
+            return (
+              <g key={i} stroke={color} fill="none" strokeWidth={1.6}>
+                <line x1={x} x2={x} y1={rowY(c)} y2={rowY(t) + 8} />
+                <circle cx={x} cy={rowY(c)} r={4} fill={color} />
+                <circle cx={x} cy={rowY(t)} r={8} />
+                <line x1={x - 8} x2={x + 8} y1={rowY(t)} y2={rowY(t)} />
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+    </figure>
+  )
+}
+
+function GhzTranspile() {
+  return (
+    <div className="flex flex-col gap-3 md:flex-row">
+      <GhzPanel
+        title="Line device: run directly"
+        coupling={[[0, 1], [1, 2], [2, 3]]}
+        cnots={[[0, 1], [1, 2], [2, 3]]}
+        color="var(--emerald)"
+      />
+      <GhzPanel
+        title="Star device: CNOTs only from A"
+        coupling={[[0, 1], [0, 2], [0, 3]]}
+        cnots={[[0, 1], [0, 2], [0, 3]]}
+        color="var(--amber)"
+      />
+    </div>
+  )
+}
+
 const DEPTH_GATES: { c: number; t: number; layer: number }[] = [
   { c: 0, t: 1, layer: 1 },
   { c: 2, t: 3, layer: 1 },
@@ -570,8 +661,66 @@ export const landscapeLecture: Lecture = {
               </Card>
             }
           />
+          <Bullets
+            items={[
+              <>The recent AI proof of the Riemann hypothesis came from finding connections across a huge body of existing work.</>,
+              <>
+                In quantum computing we have spent twenty years plugging together the same components. Ask an AI for a
+                quantum algorithm and you will likely get Grover, or a transverse-field Ising model simulation: the
+                &ldquo;Hello, World!&rdquo; of the field.
+              </>,
+            ]}
+          />
           <Callout variant="idea">
             AI is a powerful supplement. The exploring, and deciding where to look, is the uniquely human part.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "complexity",
+      block: B2,
+      title: "P, NP and BQP",
+      subtitle: "What the rumours would have meant, and what actually happened",
+      content: (
+        <>
+          <Lead>
+            The rumours ran as far as a proof that <Tex>{"\\mathrm{P} = \\mathrm{NP}"}</Tex>, or even{" "}
+            <Tex>{"\\mathrm{P} = \\mathrm{BQP}"}</Tex>. Neither happened.
+          </Lead>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Card title="P" tone="emerald">
+              <p className="text-base leading-relaxed text-foreground/90">Problems solvable classically in polynomial time.</p>
+            </Card>
+            <Card title="NP" tone="amber">
+              <p className="text-base leading-relaxed text-foreground/90">
+                Problems whose solutions can be verified in polynomial time. Factoring: multiplying primes is easy, finding
+                them is believed hard.
+              </p>
+            </Card>
+            <Card title="BQP" tone="cyan">
+              <p className="text-base leading-relaxed text-foreground/90">
+                Problems a quantum computer solves efficiently, including simulation of quantum dynamics in general.
+              </p>
+            </Card>
+          </div>
+          <TwoCol
+            left={
+              <Callout variant="cs" label="If P = NP">
+                An efficient classical algorithm could factor and break RSA, with no quantum computer needed. Unless the
+                polynomial has degree 100.
+              </Callout>
+            }
+            right={
+              <Callout variant="cs" label="If P = BQP">
+                Almost everything we want from a quantum computer could be done efficiently on a classical one.
+              </Callout>
+            }
+          />
+          <Callout variant="warn" label="What we actually got">
+            A new quantum algorithm, found with Anthropic&apos;s AI, that weakens one of the proposed post-quantum
+            cryptography schemes meant to replace RSA. Days later, the tech industry still pushed to move to
+            post-quantum cryptography as fast as possible.
           </Callout>
         </>
       ),
@@ -587,9 +736,28 @@ export const landscapeLecture: Lecture = {
             Turing&apos;s tape and head defined what computation is and let us prove what is possible. Nobody programs
             one today. Quantum circuits played the same role for theorems and proofs, but they will not help us explore.
           </Lead>
+          <TwoCol
+            left={
+              <Card title="Turing model" tone="cyan">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  A tape passes through a device that reads and writes symbols. It was built for reasoning and proving
+                  results about what computers can and cannot do.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Von Neumann and Boolean gates" tone="emerald">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  How real computers are built. A different model, but an equivalent one: a Turing machine could emulate
+                  a MacBook, though nobody should try.
+                </p>
+              </Card>
+            }
+          />
           <Bullets
             items={[
-              <>Most platforms build applications from big &ldquo;Duplo blocks&rdquo;: phase estimation, variational methods, the Fourier transform, a little Grover.</>,
+              <>Circuits guide how we build hardware and let us prove a quantum advantage, but nobody sits down and writes software in circuits the way they write Python.</>,
+              <>Most platforms build applications from big &ldquo;Duplo blocks&rdquo;: phase estimation, variational methods, the Fourier transform, Trotterization, a little Grover. Some startups, such as Horizon Quantum and Classiq, are built on this approach.</>,
               <>Building only from existing blocks keeps us on the two islands we already know.</>,
               <>We need something still close to circuits, fully expressive and close to the metal, but not circuits.</>,
             ]}
@@ -616,13 +784,92 @@ export const landscapeLecture: Lecture = {
             />
           }
           right={
-            <Callout variant="idea">
-              Today most of our tooling lives at the transpiler level. The missing pieces are the top two layers, and
-              the compiler between them should not be AI slop: it should encode what humans understand about the
-              problem.
-            </Callout>
+            <div className="flex flex-col gap-3">
+              <Callout variant="idea">
+                Today most of our tooling lives at the hardware and transpiler levels. The missing pieces are the top two
+                layers, and the compiler between them should not be AI slop: it should encode what humans understand
+                about the problem.
+              </Callout>
+              <Callout variant="cs" label="Compile vs transpile">
+                Compilation goes down a level of abstraction. Transpilation goes from circuits to circuits, adapting
+                them to what a specific device can do.
+              </Callout>
+            </div>
           }
         />
+      ),
+    },
+    {
+      id: "transpile",
+      block: B3,
+      title: "Transpiling a GHZ state",
+      subtitle: "The same state on two devices with different connectivity",
+      content: (
+        <>
+          <Lead>
+            A GHZ state is all zeros plus all ones. Make it with a Hadamard and a chain of CNOTs.
+          </Lead>
+          <Formula>{"|\\mathrm{GHZ}\\rangle = \\tfrac{1}{\\sqrt 2}\\left(|0000\\rangle + |1111\\rangle\\right)"}</Formula>
+          <GhzTranspile />
+          <Callout variant="note">
+            A naive transpiler fixes the star layout with SWAPs around each CNOT. Two seconds of thought gives the better
+            circuit: every CNOT from <Tex>{"A"}</Tex>.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "imaginary",
+      block: B3,
+      title: "Imaginary time evolution",
+      subtitle: "Same equation, imaginary time, and the dynamics become a filter",
+      content: (
+        <>
+          <TwoCol
+            left={
+              <div className="flex flex-col gap-3">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  The Hamiltonian <Tex>{"H"}</Tex> describes how the particles interact. Its eigenvalues are energies, its
+                  eigenstates the energy eigenstates. Real time evolution:
+                </p>
+                <Formula>{"U(t) = e^{-iHt}"}</Formula>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  You can go many years in this field without remembering whether that sign is plus or minus.
+                </p>
+              </div>
+            }
+            right={
+              <div className="flex flex-col gap-3">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  Set <Tex>{"t = -i\\tau"}</Tex> with <Tex>{"\\tau"}</Tex> real:
+                </p>
+                <Formula>{"e^{-H\\tau} = \\sum_j e^{-E_j \\tau}\\,|E_j\\rangle\\langle E_j|"}</Formula>
+                <p className="text-base leading-relaxed text-foreground/90">
+                  Every term decays, and the lowest energy decays slowest. After normalising, the ground state
+                  dominates.
+                </p>
+              </div>
+            }
+          />
+          <TwoCol
+            left={
+              <Card title="Real time: easy" tone="emerald">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  Trotterization, known since the 1990s.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Imaginary time: harder" tone="amber">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  <Tex>{"e^{-H\\tau}"}</Tex> is not unitary, so it is not a gate. Instead, measure the energy, adjust the
+                  circuit to bring it down a little, and repeat: by gradient descent or other methods.
+                </p>
+              </Card>
+            }
+          />
+          <Refs ids={["motta"]} />
+        </>
       ),
     },
     {
@@ -714,6 +961,56 @@ export const landscapeLecture: Lecture = {
             }
           />
           <Refs ids={["motte"]} />
+        </>
+      ),
+    },
+    {
+      id: "steering",
+      block: B3,
+      title: "Steering Pauli expectation values",
+      subtitle: "Variables you set, which do not stay independent",
+      content: (
+        <>
+          <Lead>
+            Instead of &ldquo;I have a qubit and I want a Hadamard&rdquo;, think of the Pauli expectation values as the
+            variables your quantum computer holds.
+          </Lead>
+          <Formula>{"\\langle Z \\rangle = p(0) - p(1)"}</Formula>
+          <Bullets
+            items={[
+              <>Measure the expectation values of <Tex>{"X"}</Tex>, <Tex>{"Z"}</Tex> and their correlations.</>,
+              <>Issue commands: change that value to this, and that one to that.</>,
+              <>The compiler adds gates that push the values towards their targets. Then measure again, and repeat.</>,
+            ]}
+          />
+          <Callout variant="physics" label="Where the interesting dynamics come from">
+            The variables do not commute, so they cannot all be well defined at once. Setting one moves the others.
+          </Callout>
+          <Callout variant="idea">
+            More abstract than circuits, but not much more: still single qubits and pairs, not a Fourier transform on
+            the whole QPU. It needs a compiler, and it is universal.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "challenge",
+      block: B3,
+      title: "The challenge",
+      subtitle: "Find a new way of expressing quantum computing",
+      content: (
+        <>
+          <Lead>
+            The Motte model shows that a language between circuits and big building blocks is possible. It is not the
+            answer, but it is a template for what one could look like.
+          </Lead>
+          <Bullets
+            items={[
+              <>Be less conservative: spend less time looking inward and finding new ways to plug together what we already have.</>,
+              <>Look outward, try strange new things, and use AI to help.</>,
+              <>Formalise what works into a language that makes it easier for humans and AI to build new applications together.</>,
+            ]}
+          />
         </>
       ),
     },

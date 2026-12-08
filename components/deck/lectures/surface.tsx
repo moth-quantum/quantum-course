@@ -590,6 +590,90 @@ export const surfaceLecture: Lecture = {
       ),
     },
     {
+      id: "exchange",
+      block: B3,
+      title: "Aside: bosons, fermions and anyons",
+      subtitle: "What happens when you swap two identical particles",
+      content: (
+        <>
+          <Lead>
+            Two mugs that look identical are not: under a microscope you can tell them apart. Two electrons truly are
+            identical, so exchanging them with an operation <Tex>{"R"}</Tex> gives back the same physical state.
+          </Lead>
+          <TwoCol
+            left={
+              <div className="flex flex-col gap-3">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  Exchanging twice is topologically the same as one particle going in a loop around the other. In three
+                  dimensions you can lift that loop over the particle and shrink it to nothing, like reshaping a clay mug
+                  into a doughnut without cutting or gluing.
+                </p>
+                <Formula>{"R^2 = 1 \\;\\Rightarrow\\; R = \\pm 1"}</Formula>
+              </div>
+            }
+            right={
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Card title="Bosons: +1" tone="emerald">
+                  <p className="text-base leading-relaxed text-foreground/90">Exchange does nothing. Photons.</p>
+                </Card>
+                <Card title="Fermions: −1" tone="cyan">
+                  <p className="text-base leading-relaxed text-foreground/90">
+                    Exchange gives a minus sign. Electrons, and protons as a bound state of three quarks.
+                  </p>
+                </Card>
+              </div>
+            }
+          />
+          <Callout variant="physics" label="In two dimensions">
+            There is no third dimension to lift the loop through, so it gets stuck. An exchange can give any phase{" "}
+            <Tex>{"e^{i\\theta}"}</Tex>, so we call these particles <Term>anyons</Term>.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "anyons",
+      block: B3,
+      title: "Syndromes are anyons",
+      subtitle: "A 2D universe full of particles that cannot exist in ours",
+      content: (
+        <TwoCol
+          ratio="1fr 1.35fr"
+          left={
+            <div className="space-y-4">
+              <Lead>
+                Free your imagination: an <Tex>{"X"}</Tex> creates a pair of particles, more flips move one around, and
+                closing the string annihilates them.
+              </Lead>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Card title="m anyons" tone="cyan">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    On plaquettes, made by <Tex>{"X"}</Tex>. Bosons among themselves.
+                  </p>
+                </Card>
+                <Card title="e anyons" tone="violet">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    On vertices, made by <Tex>{"Z"}</Tex>. Also bosons among themselves.
+                  </p>
+                </Card>
+              </div>
+              <p className="text-base leading-relaxed text-foreground/90">
+                Take an <Tex>{"e"}</Tex> all the way around an <Tex>{"m"}</Tex>. Each step is a <Tex>{"Z"}</Tex>, and the
+                full loop is <Tex>{"ZZZZ"}</Tex> around the plaquette: the plaquette operator itself.
+              </p>
+              <Formula>{"B_p\\,|\\psi_m\\rangle = -|\\psi_m\\rangle"}</Formula>
+              <Callout variant="idea">
+                The plaquette holds an <Tex>{"m"}</Tex>, so the state is in its <Tex>{"-1"}</Tex> eigenspace: the braid
+                gives a phase of <Tex>{"-1"}</Tex>. Neither boson nor fermion. Thinking in anyons is often the best way
+                to design logical operations.
+              </Callout>
+            </div>
+          }
+          right={<SurfaceLab tools={["X", "Z"]} decodable={false} initialL={5} />}
+        />
+      ),
+    },
+    {
       id: "gates",
       block: B3,
       title: "Fault-tolerant logical operations",
