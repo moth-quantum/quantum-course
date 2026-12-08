@@ -15,6 +15,7 @@ const B1 = "Block I · Parity measurements revisited"
 const B2 = "Block II · A classical code on a lattice"
 const B3 = "Block III · The quantum surface code"
 const B4 = "Block IV · Decoding & the threshold"
+const B5 = "Block V · The stabilizer formalism"
 
 export const surfaceLecture: Lecture = {
   id: "qec2",
@@ -28,6 +29,7 @@ export const surfaceLecture: Lecture = {
     "Plaquettes, vertices & classical encodings",
     "Commuting stabilizers & logical gates",
     "Matching decoders & the threshold",
+    "Stabilizer codes in general",
   ],
   slides: [
     {
@@ -76,7 +78,12 @@ export const surfaceLecture: Lecture = {
                 Eigenvalue <Tex>{"+1"}</Tex> corresponds to outcome bit <Tex>{"0"}</Tex>, eigenvalue <Tex>{"-1"}</Tex> to bit{" "}
                 <Tex>{"1"}</Tex>. A bit weird and inconsistent, but oh well.
               </p>
-              <Formula>{"XZ = -ZX"}</Formula>
+              <Formula>{"H = \\sum_j E_j\\,|E_j\\rangle\\langle E_j|"}</Formula>
+              <p className="text-base leading-relaxed text-foreground/90">
+                The classic <Term>observable</Term>: eigenstates are the states of definite energy, eigenvalues the energies.
+                &quot;Measuring <Tex>{"H"}</Tex>&quot; means finding a physical interaction that tells those states apart.
+                Outcomes are real numbers, so observables are <Term>Hermitian</Term>.
+              </p>
               <Card title="Gate and observable at once" tone="violet">
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   Paulis are <Term>Hermitian</Term> (<Tex>{"P^\\dagger = P"}</Tex>), so they are observables, and{" "}
@@ -95,6 +102,14 @@ export const surfaceLecture: Lecture = {
                   gives <Tex>{"0"}</Tex> every time. Now measure <Tex>{"X"}</Tex>: you get a random <Tex>{"\\pm"}</Tex>, say{" "}
                   <Tex>{"-"}</Tex>, and are stuck in <Tex>{"|-\\rangle"}</Tex> until the next <Tex>{"Z"}</Tex> measurement
                   randomises again.
+                </p>
+              </Card>
+              <Card title="Order matters" tone="cyan">
+                <Formula>{"a|0\\rangle + b|1\\rangle = \\tfrac{a+b}{\\sqrt2}|{+}\\rangle + \\tfrac{a-b}{\\sqrt2}|{-}\\rangle"}</Formula>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  <Tex>{"Z"}</Tex> first: <Tex>{"P(0)=|a|^2"}</Tex>, then <Tex>{"P(+)=\\tfrac12"}</Tex>. <Tex>{"X"}</Tex> first:{" "}
+                  <Tex>{"P(+)=\\tfrac{|a+b|^2}{2}"}</Tex>, then <Tex>{"P(0)=\\tfrac12"}</Tex>. The statistics depend on the order.
+                  Measuring a piece of chalk&apos;s length doesn&apos;t change its colour; here it does.
                 </p>
               </Card>
               <Callout variant="warn">
@@ -124,11 +139,17 @@ export const surfaceLecture: Lecture = {
             <Formula>{"|\\Psi^\\pm\\rangle = \\tfrac{1}{\\sqrt2}\\big(|01\\rangle \\pm |10\\rangle\\big)\\quad ZZ{=}{-}1,\\; XX{=}{\\pm}1"}</Formula>
           </div>
           <p className="text-base leading-relaxed text-foreground/90">
-            A <Tex>{"ZZ"}</Tex> measurement is not two individual <Tex>{"Z"}</Tex> measurements: it measures the parity, and
-            preserves entanglement. <Tex>{"ZZ"}</Tex> and <Tex>{"XX"}</Tex> share the Bell basis as eigenbasis, so a state can
-            have definite values for both. Try it:
+            A <Tex>{"ZZ"}</Tex> measurement is not two individual <Tex>{"Z"}</Tex> measurements: it distinguishes two{" "}
+            <em>subspaces</em>, not four states, so it measures the parity and preserves entanglement. Within each subspace we
+            are free to pick the basis, and the Bell states are a choice that also diagonalises <Tex>{"XX"}</Tex>. So a state can
+            have definite values for both, and the order of measurement doesn&apos;t matter. Try it:
           </p>
           <BellMeasureLab />
+          <Callout variant="note">
+            The general lesson: operators that anticommute qubit by qubit can still commute overall. Then they have
+            simultaneous eigenstates, and those are entangled. Here they are the Bell states; in the surface code they are
+            something bigger.
+          </Callout>
         </div>
       ),
     },
@@ -166,9 +187,15 @@ export const surfaceLecture: Lecture = {
                 <Formula>{"B_p|\\psi\\rangle = |\\psi\\rangle,\\qquad A_v|\\psi\\rangle = |\\psi\\rangle\\quad \\forall\\, p, v"}</Formula>
                 <p className="text-sm text-muted-foreground">
                   The <Term>stabilizer condition</Term>: code states are +1 eigenstates of every check. The checks are the{" "}
-                  <Term>stabilizers</Term>, and applying one does nothing to a code state.
+                  <Term>stabilizers</Term>, and applying one does nothing to a code state. Last week&apos;s repetition code
+                  in this language: stabilizers <Tex>{"ZZI"}</Tex> and <Tex>{"IZZ"}</Tex>, whose joint +1 eigenstates are
+                  exactly <Tex>{"|000\\rangle"}</Tex> and <Tex>{"|111\\rangle"}</Tex>.
                 </p>
               </Card>
+              <Callout variant="note">
+                Any plaquette and any vertex overlap on either zero or two qubits, truncated ones at the edges included. An
+                even overlap means two factors of <Tex>{"-1"}</Tex>, so all the checks commute.
+              </Callout>
               <Card title="Counting logical qubits" tone="amber">
                 <Formula>{"k = n - (\\text{number of independent checks})"}</Formula>
                 <p className="text-sm leading-relaxed text-muted-foreground">
@@ -349,9 +376,51 @@ export const surfaceLecture: Lecture = {
       ),
     },
     {
+      id: "vertexmeasure",
+      block: B2,
+      title: "Measuring a vertex",
+      subtitle: "Two circuits for XXXX",
+      content: (
+        <TwoCol
+          left={
+            <div className="space-y-4">
+              <Card title="Hadamards on the code qubits" tone="cyan">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  <Tex>{"H"}</Tex> turns <Tex>{"|{\\pm}\\rangle"}</Tex> into <Tex>{"|0\\rangle,|1\\rangle"}</Tex>. Hadamard each
+                  code qubit, run the plaquette circuit, Hadamard back.
+                </p>
+              </Card>
+              <Card title="Phase kickback" tone="rose">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Hadamards on the auxiliary qubit instead, which now <em>controls</em> the CXs. Its{" "}
+                  <Tex>{"|0\\rangle"}</Tex> branch does nothing; its <Tex>{"|1\\rangle"}</Tex> branch applies{" "}
+                  <Tex>{"A_v"}</Tex> to the code qubits.
+                </p>
+              </Card>
+              <Formula>{"|{+}\\rangle|\\psi\\rangle \\to \\tfrac{1}{\\sqrt2}\\big(|0\\rangle + |1\\rangle A_v\\big)|\\psi\\rangle = \\tfrac{1}{\\sqrt2}\\big(|0\\rangle \\pm |1\\rangle\\big)|\\psi\\rangle"}</Formula>
+              <p className="text-base leading-relaxed text-foreground/90">
+                For an eigenstate, <Tex>{"A_v|\\psi\\rangle = \\pm|\\psi\\rangle"}</Tex>. The code qubits come out unchanged;
+                the sign is <em>kicked back</em> onto the auxiliary qubit, and the final <Tex>{"H"}</Tex> turns{" "}
+                <Tex>{"|{\\pm}\\rangle"}</Tex> into outcome <Tex>{"0"}</Tex> or <Tex>{"1"}</Tex>.
+              </p>
+            </div>
+          }
+          right={
+            <div className="space-y-4">
+              <StabilizerCircuit type="x" />
+              <Callout>
+                Either way, we learn the eigenvalue of <Tex>{"A_v"}</Tex> without collapsing any superposition within its
+                eigenspace.
+              </Callout>
+            </div>
+          }
+        />
+      ),
+    },
+    {
       id: "vertex",
       block: B2,
-      title: "The vertex syndrome and phase flips",
+      title: "A classical code from vertices",
       subtitle: "Everything again, rotated by 90°",
       content: (
         <div className="space-y-4">
@@ -359,13 +428,19 @@ export const surfaceLecture: Lecture = {
             ratio="1.2fr 1fr"
             left={
               <Lead>
-                Valid code states now need even vertex parity too. Vertices count the parity of <Tex>{"|-\\rangle"}</Tex>s. Logical <Tex>{"+"}</Tex> is <Tex>{"|+\\rangle"}</Tex>{" "}
-                everywhere; flipping around plaquettes generates its family, all with even parity along left-to-right lines.
-                A top-to-bottom line of <Tex>{"|-\\rangle"}</Tex>s gives logical <Tex>{"-"}</Tex>. Plaquettes and vertices
-                swap roles, and <Tex>{"0,1"}</Tex> become <Tex>{"+,-"}</Tex>.
+                Now forget the plaquettes and label bits <Tex>{"+,-"}</Tex>. Valid states need an even number of{" "}
+                <Tex>{"|-\\rangle"}</Tex>s around every vertex. Logical <Tex>{"+"}</Tex> is <Tex>{"|+\\rangle"}</Tex>{" "}
+                everywhere; applying <Tex>{"ZZZZ"}</Tex> around plaquettes generates its family, all with even parity along
+                left-to-right lines. A top-to-bottom line of <Tex>{"|-\\rangle"}</Tex>s gives logical <Tex>{"-"}</Tex>.
               </Lead>
             }
-            right={<StabilizerCircuit type="x" />}
+            right={
+              <Callout variant="note" label="Why top to bottom this time?">
+                Vertices are complete at the top and bottom edges but truncated at the left and right, the opposite of
+                plaquettes. A vertex defect can be thrown off the top or bottom, but gets stuck at the sides: there is no
+                qubit beyond to move it with.
+              </Callout>
+            }
           />
           <CodeFamilyLab basis="x" />
         </div>
@@ -518,36 +593,75 @@ export const surfaceLecture: Lecture = {
       id: "gates",
       block: B3,
       title: "Fault-tolerant logical operations",
+      subtitle: "The Paulis, the Hadamard and the CX fit the encoding",
       content: (
         <div className="space-y-5">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-3">
             <Card title="X̄, Z̄, Ȳ" tone="cyan">
-              <p className="text-sm text-muted-foreground">
-                Between two syndrome rounds, run a line of <Tex>{"X"}</Tex>s or <Tex>{"Z"}</Tex>s across the code. Both for{" "}
-                <Tex>{"\\bar Y"}</Tex>.
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Between two syndrome rounds, run a line of <Tex>{"X"}</Tex>s left to right or <Tex>{"Z"}</Tex>s top to
+                bottom. Both for <Tex>{"\\bar Y"}</Tex>.
               </p>
             </Card>
             <Card title="Hadamard" tone="violet">
-              <p className="text-sm text-muted-foreground">
-                <Tex>{"H"}</Tex> swaps <Tex>{"X"}</Tex> and <Tex>{"Z"}</Tex>: Hadamard every qubit, relabel plaquettes as
-                vertices and rotate the lattice by 90°.
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                <Tex>{"H"}</Tex> swaps the roles of <Tex>{"X"}</Tex> and <Tex>{"Z"}</Tex>. Rotate the patch by 90° so{" "}
+                <Tex>{"\\bar Z"}</Tex> runs left to right; it is now made of the wrong Pauli, so Hadamard every qubit too.
+                That is the least weird way; others involve pulling in corners.
               </p>
             </Card>
             <Card title="CX" tone="emerald">
-              <p className="text-sm text-muted-foreground">
-                CX between each qubit of one code and the corresponding qubit of another. Imperfections stay single-qubit
-                errors.
-              </p>
-            </Card>
-            <Card title="The rest" tone="amber">
-              <p className="text-sm text-muted-foreground">
-                Other Cliffords need crazy tricks. Everything else: <Term>magic state distillation</Term>.
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Stack two patches and apply a CX from each qubit of the control to the same qubit of the target. Imperfections
+                stay single-qubit errors.
               </p>
             </Card>
           </div>
-          <Callout variant="warn">
-            No other logical operations can be done fault-tolerantly. Magic state distillation uses the gates we have to clean
-            up the one we don&apos;t. Messy, with overheads, but it gives universal fault-tolerant quantum computing.
+          <TwoCol
+            left={
+              <Lead>
+                Why does the pairwise CX work? The control&apos;s <Tex>{"1"}</Tex>s get copied as <Tex>{"X"}</Tex>s onto the
+                target. A logical <Tex>{"0"}</Tex> is a pattern of vertex flips, so it draws only vertex operators:
+                stabilizers, nothing happens. A logical <Tex>{"1"}</Tex> also has a left-to-right line, so it draws a{" "}
+                <Tex>{"\\bar X"}</Tex> on the target.
+              </Lead>
+            }
+            right={<Formula>{"|\\bar 0\\rangle|\\bar\\psi\\rangle \\to |\\bar 0\\rangle\\Big(\\prod A_v\\Big)|\\bar\\psi\\rangle,\\qquad |\\bar 1\\rangle|\\bar\\psi\\rangle \\to |\\bar 1\\rangle\\,\\bar X\\Big(\\prod A_v\\Big)|\\bar\\psi\\rangle"}</Formula>}
+          />
+        </div>
+      ),
+    },
+    {
+      id: "magic",
+      block: B3,
+      title: "Everything else: magic states",
+      subtitle: "Nasty, but you can do it",
+      content: (
+        <div className="space-y-5">
+          <Lead>
+            A small-angle rotation like <Tex>{"R_x(\\theta)"}</Tex> doesn&apos;t fit within the encoding at all. Instead we
+            prepare a special state noisily, clean it up, and teleport its angle into the logical qubit.
+          </Lead>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card title="1 · Inject" tone="cyan">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Prepare the state in a small code and grow it into a surface code. It is encoded, but noisy.
+              </p>
+            </Card>
+            <Card title="2 · Distil" tone="violet">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Take many noisy copies and use logical Clifford gates and measurements to make one clean copy.
+              </p>
+            </Card>
+            <Card title="3 · Teleport" tone="emerald">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                A short circuit consumes the clean copy and applies its gate to the logical qubit.
+              </p>
+            </Card>
+          </div>
+          <Callout variant="note" label="What makes a state magic">
+            Two properties together: you can <Term>teleport</Term> a gate with it, and you can <Term>distil</Term> many noisy
+            copies into one clean one. Messy, with overheads, but it gives universal fault-tolerant quantum computing.
           </Callout>
         </div>
       ),
@@ -572,6 +686,11 @@ export const surfaceLecture: Lecture = {
                   "Measurement errors look like bit flips just before measuring, and get corrected the standard way.",
                 ]}
               />
+              <p className="text-base leading-relaxed text-foreground/90">
+                No complicated parity circuit that might go wrong: the parity of <Tex>{"\\bar Z"}</Tex> is computed classically
+                from the readout. Deciding to measure <Tex>{"\\bar Z"}</Tex> means deciding you no longer care about{" "}
+                <Tex>{"\\bar X"}</Tex>, so a whole type of error stops mattering.
+              </p>
             </div>
           }
           right={
@@ -610,7 +729,9 @@ export const surfaceLecture: Lecture = {
                   "Each defect also gets a virtual node: the other end of a string that ran off the nearest edge.",
                   "Virtual nodes connect to each other with weight 0, for when no string ran off.",
                   <>
-                    <Tex>{"X"}</Tex> and <Tex>{"Z"}</Tex> errors can be decoded by two independent matchings.
+                    <Tex>{"X"}</Tex> and <Tex>{"Z"}</Tex> errors can be decoded by two independent matchings: plaquettes
+                    for one, vertices for the other. That is an approximation: a <Tex>{"Y"}</Tex> is an <Tex>{"X"}</Tex>{" "}
+                    and a <Tex>{"Z"}</Tex> on the same qubit, and using that correlation decodes better.
                   </>,
                   "The matching only has to land in the right equivalence class, not reproduce the exact error.",
                 ]}
@@ -662,14 +783,47 @@ export const surfaceLecture: Lecture = {
           <TwoCol
             ratio="1fr 1.1fr"
             left={
-              <Formula>{"P(L') < P(L)\\;\\text{for}\\;p < p_c,\\qquad P(L') > P(L)\\;\\text{for}\\;p > p_c"}</Formula>
+              <div className="space-y-3">
+                <Formula>{"P_{\\text{logical}} \\sim \\sum_{\\ell \\ge d} N(\\ell)\\; p^{\\ell/2}"}</Formula>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  A logical error needs some left-to-right path of length <Tex>{"\\ell"}</Tex> with errors on more than
+                  half its qubits. The chance of that shrinks exponentially in <Tex>{"\\ell"}</Tex>, but the number of
+                  paths <Tex>{"N(\\ell)"}</Tex> grows exponentially too. Two exponentials compete.
+                </p>
+                <Formula>{"P(L') < P(L)\\;\\text{for}\\;p < p_c,\\qquad P(L') > P(L)\\;\\text{for}\\;p > p_c"}</Formula>
+              </div>
             }
             right={
-              <p className="text-base leading-relaxed text-foreground/90">
-                A bigger code also has more to go wrong, with an even bigger combinatorial factor in 2D. As{" "}
-                <Tex>{"L\\to\\infty"}</Tex> the crossover becomes a phase transition: the <Term>threshold</Term>. It depends on
-                the code, the decoder and the noise.
-              </p>
+              <div className="space-y-3">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  Small <Tex>{"p"}</Tex>: defects are sparse, suppression wins, and bigger is better. Large <Tex>{"p"}</Tex>:
+                  the path count wins, and bigger is <em>worse</em>. As <Tex>{"L\\to\\infty"}</Tex> the crossover becomes a
+                  phase transition: the <Term>threshold</Term>. It depends on the code, the decoder and the noise.
+                </p>
+                <Callout variant="note">
+                  With perfect syndrome measurements and independent bit flips, <Tex>{"p_c \\approx 10\\text{–}11\\%"}</Tex>,
+                  set by a phase transition of the random-bond Ising model. Only in the last few years have devices been big
+                  enough, and below threshold, to show the logical error rate falling with distance.
+                  <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                    <a
+                      href="https://doi.org/10.1063/1.1499754"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs text-primary underline underline-offset-2"
+                    >
+                      Dennis et al., J. Math. Phys. (2002)
+                    </a>
+                    <a
+                      href="https://doi.org/10.1038/s41586-024-08449-y"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs text-primary underline underline-offset-2"
+                    >
+                      Google Quantum AI, Nature (2025)
+                    </a>
+                  </span>
+                </Callout>
+              </div>
             }
           />
           <SurfaceThresholdLab />
@@ -677,8 +831,69 @@ export const surfaceLecture: Lecture = {
       ),
     },
     {
+      id: "stabformalism",
+      block: B5,
+      title: "The stabilizer formalism",
+      subtitle: "The rules almost every quantum code follows",
+      content: (
+        <TwoCol
+          left={
+            <div className="space-y-4">
+              <Lead>
+                Repetition, Shor, surface, colour and high-rate LDPC codes are all built the same way. With <Tex>{"n"}</Tex>{" "}
+                physical qubits, to store <Tex>{"k"}</Tex> logical qubits:
+              </Lead>
+              <Bullets
+                items={[
+                  <>
+                    Choose <Tex>{"n-k"}</Tex> stabilizers <Tex>{"S_1,\\dots,S_{n-k}"}</Tex>: tensor products of Paulis.
+                  </>,
+                  <>
+                    <Term>Mutually commuting</Term>, so they can all be measured without messing each other up.
+                  </>,
+                  <>
+                    <Term>Independent</Term>: none is a product of others. A big loop of <Tex>{"X"}</Tex>s is a product of
+                    vertices, so it adds nothing.
+                  </>,
+                ]}
+              />
+              <Formula>{"\\dim = 2^n \\cdot \\big(\\tfrac12\\big)^{n-k} = 2^k"}</Formula>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Each Pauli product has two equal-sized eigenspaces, so each condition halves the space. All <Tex>{"+1"}</Tex>:
+                a valid code state. Any <Tex>{"-1"}</Tex>: an error, to be decoded. The outcomes reveal the errors, never the
+                logical state.
+              </p>
+            </div>
+          }
+          right={
+            <div className="space-y-4">
+              <Card title="Logical Paulis" tone="violet">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Any basis of the <Tex>{"2^k"}</Tex>-dimensional space would do, but we pick one where the logicals are also
+                  Pauli products. Really we choose <Tex>{"n"}</Tex> commuting products: <Tex>{"n-k"}</Tex> are measured as
+                  stabilizers, <Tex>{"k"}</Tex> define the logical <Tex>{"\\bar Z"}</Tex>s, and the <Tex>{"\\bar X"}</Tex>s
+                  flip between them.
+                </p>
+              </Card>
+              <Card title="Code distance" tone="rose">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  The fewest qubits a logical operator acts on. Repetition code: <Tex>{"\\bar X"}</Tex> needs all{" "}
+                  <Tex>{"d"}</Tex>, but <Tex>{"\\bar Z"}</Tex> needs one, so overall <Tex>{"d = 1"}</Tex>. Surface code:{" "}
+                  <Tex>{"d"}</Tex> across either way, so <Tex>{"d = L"}</Tex>.
+                </p>
+              </Card>
+              <Callout variant="warn">
+                For modern high-rate LDPC codes, just reading a list of stabilizers rarely tells you the distance. It takes
+                simulations hunting for the smallest logical operator, and often only bounds.
+              </Callout>
+            </div>
+          }
+        />
+      ),
+    },
+    {
       id: "summary",
-      block: B4,
+      block: B5,
       title: "Summary",
       content: (
         <div className="space-y-5">
