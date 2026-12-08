@@ -278,7 +278,7 @@ function Home({ lectures, onOpen }: { lectures: Lecture[]; onOpen: (i: number) =
         <h2 className="mt-12 font-display text-2xl font-bold leading-tight md:text-3xl">From qubits to linear algebra</h2>
 
         <div className="mt-5 grid gap-5 md:grid-cols-3">
-          {indexed.filter(({ l }) => l.group !== "qec").map(({ l, i }) => (
+          {indexed.filter(({ l }) => (l.group ?? "core") === "core").map(({ l, i }) => (
             <LectureCard key={l.id} l={l} onOpen={() => onOpen(i)} />
           ))}
         </div>
@@ -305,6 +305,14 @@ function Home({ lectures, onOpen }: { lectures: Lecture[]; onOpen: (i: number) =
               </div>
               <h3 className="mt-4 font-display text-xl font-bold leading-tight">{l.title}</h3>
             </div>
+          ))}
+        </div>
+
+        <h2 className="mt-14 font-display text-2xl font-bold leading-tight md:text-3xl">Vision</h2>
+
+        <div className="mt-5 grid gap-5 md:grid-cols-3">
+          {indexed.filter(({ l }) => l.group === "vision").map(({ l, i }) => (
+            <LectureCard key={l.id} l={l} onOpen={() => onOpen(i)} />
           ))}
         </div>
 

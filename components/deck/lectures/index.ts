@@ -8,6 +8,7 @@ import { repetitionLecture } from "./repetition"
 import { surfaceLecture } from "./surface"
 import { stabilizerLecture } from "./stabilizer"
 import { deformationLecture } from "./deformation"
+import { landscapeLecture } from "./landscape"
 
 export const LECTURES: Lecture[] = [
   qubitLecture,
@@ -19,4 +20,5 @@ export const LECTURES: Lecture[] = [
   surfaceLecture,
   stabilizerLecture,
   deformationLecture,
+  landscapeLecture,
 ]
