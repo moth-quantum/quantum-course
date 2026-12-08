@@ -7,7 +7,7 @@ import { QuopLab } from "@/components/lecture/quop-lab"
 
 const B1 = "Block 1 · From codes to quops"
 const B2 = "Block 2 · Two islands"
-const B3 = "Block 3 · Exploring the landscape"
+const B3 = "Block 3 · Towards quantum value"
 
 function Table({ head, rows, highlight }: { head: string[]; rows: React.ReactNode[][]; highlight?: number }) {
   return (
@@ -93,7 +93,7 @@ function Stack({ layers }: { layers: { name: string; body: string; color: string
 export const landscapeLecture: Lecture = {
   id: "landscape",
   tag: "EX",
-  title: "Exploring the landscape",
+  title: "Towards quantum value",
   subtitle: "What fault-tolerant hardware will actually buy us, and why we need new ways to look for uses.",
   accent: "var(--emerald)",
   group: "vision",
