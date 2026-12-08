@@ -51,6 +51,8 @@ const REFS = {
   riverlane: "C. Erickson, A. Ray, A. V. Ivanov, J. Kunjummen et al., “Quantum computing at the MegaQuOp scale,” arXiv:2611.41716 (2026).",
   feynman: "R. P. Feynman, “Simulating physics with computers,” Int. J. Theor. Phys. 21, 467 (1982).",
   shor: "P. W. Shor, “Algorithms for quantum computation: discrete logarithms and factoring,” Proc. 35th FOCS, 124 (1994).",
+  ibmUtility: "Y. Kim et al., “Evidence for the utility of quantum computing before fault tolerance,” Nature 618, 500 (2023).",
+  tindall: "J. Tindall, M. Fishman, E. M. Stoudenmire, D. Sels, “Efficient tensor network simulation of IBM’s Eagle kicked Ising experiment,” PRX Quantum 5, 010308 (2024).",
   tang: "E. Tang, “A quantum-inspired classical algorithm for recommendation systems,” Proc. 51st STOC, 217 (2019); arXiv:1807.04271.",
   motta: "M. Motta et al., “Determining eigenstates and thermal states on a quantum computer using quantum imaginary time evolution,” Nat. Phys. 16, 205 (2020).",
   motte: "The Motte model, arXiv:2605.22744 (2026).",
@@ -87,6 +89,61 @@ function Stack({ layers }: { layers: { name: string; body: string; color: string
         </li>
       ))}
     </ol>
+  )
+}
+
+const DEPTH_GATES: { c: number; t: number; layer: number }[] = [
+  { c: 0, t: 1, layer: 1 },
+  { c: 2, t: 3, layer: 1 },
+  { c: 1, t: 2, layer: 2 },
+  { c: 2, t: 3, layer: 3 },
+  { c: 1, t: 2, layer: 4 },
+  { c: 4, t: 5, layer: 4 },
+]
+
+function DepthCircuit() {
+  const rowY = (q: number) => 28 + q * 30
+  const colX = (layer: number) => 70 + layer * 80
+  return (
+    <figure className="flex flex-col gap-2">
+      <svg
+        viewBox="0 0 480 200"
+        className="w-full max-w-xl text-foreground"
+        role="img"
+        aria-label="Six-qubit circuit. Layer 1 has two parallel CNOTs on qubits 0-1 and 2-3, then CNOTs on 1-2, 2-3 and 1-2 in layers 2 to 4. A separate CNOT on qubits 4-5 is drawn in layer 4 but is independent and could move to layer 1."
+      >
+        {[1, 2, 3, 4].map((l) => (
+          <text key={l} x={colX(l)} y={12} textAnchor="middle" className="fill-muted-foreground font-mono text-[10px]">
+            {l}
+          </text>
+        ))}
+        {[0, 1, 2, 3, 4, 5].map((q) => (
+          <g key={q}>
+            <text x={18} y={rowY(q) + 4} className="fill-muted-foreground font-mono text-[10px]">
+              {`q${q}`}
+            </text>
+            <line x1={40} x2={460} y1={rowY(q)} y2={rowY(q)} stroke="currentColor" strokeOpacity={0.35} />
+          </g>
+        ))}
+        <line x1={40} x2={460} y1={rowY(3.5)} y2={rowY(3.5)} stroke="currentColor" strokeOpacity={0.2} strokeDasharray="3 4" />
+        {DEPTH_GATES.map((g, i) => {
+          const x = colX(g.layer)
+          const color = g.c >= 4 ? "var(--amber)" : "var(--emerald)"
+          return (
+            <g key={i} stroke={color} fill="none" strokeWidth={1.6}>
+              <line x1={x} x2={x} y1={rowY(g.c)} y2={rowY(g.t) + 8} />
+              <circle cx={x} cy={rowY(g.c)} r={4} fill={color} />
+              <circle cx={x} cy={rowY(g.t)} r={8} />
+              <line x1={x - 8} x2={x + 8} y1={rowY(g.t)} y2={rowY(g.t)} />
+            </g>
+          )
+        })}
+      </svg>
+      <figcaption className="text-sm leading-relaxed text-muted-foreground">
+        Width 6, two-qubit depth 4. The amber CNOT touches no other qubit, so it could slide back to layer 1: really
+        this is two independent circuits, of depth 4 and depth 1.
+      </figcaption>
+    </figure>
   )
 }
 
@@ -136,6 +193,43 @@ export const landscapeLecture: Lecture = {
       ),
     },
     {
+      id: "timeline",
+      block: B1,
+      title: "Fault tolerance by 2029?",
+      subtitle: "Big players and scrappy startups are naming the same year",
+      content: (
+        <>
+          <Lead>
+            Many hardware companies now say a fault-tolerant quantum computer will arrive around 2029. It is no
+            coincidence that US government funding programmes ask for exactly that timeline, but it does mean the whole
+            field is pushing in the same direction.
+          </Lead>
+          <TwoCol
+            left={
+              <Card title="IBM" tone="cyan">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  The giant of 1980s computing, and in quantum from the start: IBM co-organised the 1981 conference where
+                  Feynman argued for a quantum computer. Still one of the biggest players, and it says 2029.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="QuEra" tone="amber">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  A Harvard spin-out using Rydberg atoms, a neutral-atom modality where trapped atoms are the qubits.
+                  A far smaller team, and it also says 2029.
+                </p>
+              </Card>
+            }
+          />
+          <Callout variant="idea">
+            A realistic expectation: the <em>beginnings</em> of fault tolerance around 2029 or, more likely, 2030. The
+            question for this lecture is what we will do with it.
+          </Callout>
+        </>
+      ),
+    },
+    {
       id: "eras",
       block: B1,
       title: "Two eras",
@@ -150,6 +244,7 @@ export const landscapeLecture: Lecture = {
                   items={[
                     <>Physical error rate per gate around <Tex>{"10^{-3}"}</Tex> to <Tex>{"10^{-2}"}</Tex>.</>,
                     <>Fast: thousands of shots per second.</>,
+                    <>Uses physical qubits directly, with error <em>mitigation</em>: statistics to undo noise, not correction.</>,
                     <>Errors are not corrected, so results degrade with circuit size.</>,
                   ]}
                 />
@@ -163,16 +258,45 @@ export const landscapeLecture: Lecture = {
                     <>Each logical qubit is many physical qubits, corrected in real time.</>,
                     <>Logical error rates can be pushed far below physical ones.</>,
                     <>The price: far more qubits and much slower logical clock cycles.</>,
+                    <>A sentient qubit would think its whole life was syndrome CNOTs. Logical gates are small hacks slipped in between rounds.</>,
                   ]}
                 />
               </Card>
             }
           />
-          <Callout variant="idea">
-            Fault tolerance changes what is <em>possible</em>, but it also changes the <em>economics</em>. Slow and
-            expensive logical cycles favour applications with short circuits and few shots.
+          <Callout variant="idea" label="Continuous or discontinuous?">
+            Hardware companies prefer to describe a smooth transition, partly because nobody wants a rival to win
+            &ldquo;the revolution&rdquo;. But fault tolerance needs a different way of thinking: Paulis and CNOTs are easy
+            on encoded data, arbitrary rotations need magic states. Expect something closer to Nokia brick to iPhone.
+            And slow, expensive logical cycles favour applications with short circuits and few shots.
           </Callout>
           <Refs ids={["preskill18", "preskill25"]} />
+        </>
+      ),
+    },
+    {
+      id: "depth",
+      block: B1,
+      title: "Width and depth",
+      subtitle: "The two sliders that size a computation",
+      content: (
+        <>
+          <Lead>
+            <Term>Width</Term> is the number of qubits. <Term>Depth</Term> should mean two-qubit depth: count layers of
+            two-qubit gates, where gates on disjoint qubits share a layer. Single-qubit gates are cheap and ignored.
+          </Lead>
+          <DepthCircuit />
+          <Table
+            head={["Milestone", "Width × depth", "Quops"]}
+            rows={[
+              ["Today", "—", "~10³ (kiloquop)"],
+              ["Megaquop: start of the fault-tolerant era", "1,000 × 1,000", "10⁶"],
+              ["Cryptographically relevant", "~1,000 × 10⁵", "~10⁸"],
+              ["Important quantum chemistry", "—", "~10¹² (teraquop)"],
+            ]}
+            highlight={1}
+          />
+          <Refs ids={["preskill25"]} />
         </>
       ),
     },
@@ -186,7 +310,9 @@ export const landscapeLecture: Lecture = {
           <Lead>
             A circuit on <Tex>{"w"}</Tex> logical qubits at depth <Tex>{"d"}</Tex> has spacetime volume{" "}
             <Tex>{"V = w \\times d"}</Tex> quops. A code supports <Tex>{"Q"}</Tex> quops if its logical error per qubit
-            per cycle is about <Tex>{"1/Q"}</Tex>, and the circuit runs reliably when <Tex>{"V \\ll Q"}</Tex>.
+            per cycle is about <Tex>{"1/Q"}</Tex>, and the circuit runs reliably when <Tex>{"V \\ll Q"}</Tex>. So a
+            megaquop needs logical error rates near <Tex>{"10^{-6}"}</Tex>; today&apos;s machines can already run a
+            million gates, they just return noise.
           </Lead>
           <QuopLab />
           <Refs ids={["preskill25", "riverlane", "babbush", "gross", "ionq"]} />
@@ -213,6 +339,7 @@ export const landscapeLecture: Lecture = {
           />
           <Bullets
             items={[
+              <><Term>Score</Term>: how many operations before errors take over. <Term>Rate</Term>: how many per second. Superconductors are fast and dirty, ions are clean but slow.</>,
               <>Physical machines are roughly five orders of magnitude short of utility scale (<Tex>{"10^8"}</Tex> to <Tex>{"10^9"}</Tex>).</>,
               <>The logical row is post-selected and not a like-for-like comparison, but it shows the scale of the overhead.</>,
             ]}
@@ -230,7 +357,9 @@ export const landscapeLecture: Lecture = {
         <>
           <Lead>
             Clifford gates are comparatively cheap. Non-Clifford gates need magic states, and how fast we can supply
-            them decides the runtime. Two limiting cases:
+            them decides the runtime. <Term>Factory-limited</Term>: logical qubits are scarce, so factories make magic
+            states one after another, which is cheap in qubits. <Term>Reaction-limited</Term>: enough qubits to run many
+            factories in parallel, which is cheap in time. Early fault tolerance will be factory-limited.
           </Lead>
           <TwoCol
             ratio="1.2fr 1fr"
@@ -280,7 +409,7 @@ export const landscapeLecture: Lecture = {
                 items={[
                   <>96 logical qubits, about <Tex>{"4.5\\times 10^6"}</Tex> quops per shot.</>,
                   <>Surface code at distance 15: about 77,000 physical qubits at <Tex>{"p = 10^{-3}"}</Tex>.</>,
-                  <>0.55 s per shot, 15.3 hours for 100,000 shots.</>,
+                  <>0.55 s per shot, 15.3 hours for 100,000 shots: assuming 1,000 shots elsewhere was optimistic.</>,
                 ]}
               />
             }
@@ -301,6 +430,43 @@ export const landscapeLecture: Lecture = {
             designing megaquop applications of real interest &ldquo;a significant challenge&rdquo;.
           </Callout>
           <Refs ids={["riverlane"]} />
+        </>
+      ),
+    },
+    {
+      id: "slow",
+      block: B1,
+      title: "Quantum computers are not fast computers",
+      subtitle: "Fast only compared with a planet-sized supercomputer",
+      content: (
+        <>
+          <Lead>
+            Nobody will play GTA 6 on a QPU. Quantum computers are for tasks a classical machine could do only in
+            principle: for cryptographically relevant Shor, a planet-sized supercomputer running for the age of the
+            universe. Against that, a room-sized machine taking a month is extremely fast.
+          </Lead>
+          <TwoCol
+            left={
+              <Card title="The first generation" tone="rose">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  Spend $100,000, wait a day for the answer. Better magic state distillation may shave off an order of
+                  magnitude here and there, but not change the paradigm.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Vacuum tubes, not transistors" tone="cyan">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  This is the 1940s of quantum computing: room-sized, slow and mostly about cryptography. Qubits are
+                  small, but fridges and control electronics are not. Nobody has invented the quantum transistor yet.
+                </p>
+              </Card>
+            }
+          />
+          <Callout variant="note">
+            Functionally, using a QPU will feel like submitting a job to a supercomputer, in cost, runtime and footprint.
+            Think of it as an entire supercomputer, not as a CPU or GPU.
+          </Callout>
         </>
       ),
     },
@@ -331,8 +497,10 @@ export const landscapeLecture: Lecture = {
           />
           <Lead>
             The hope has always been that these are two islands in a larger landscape, and that exploring it will turn
-            up the killer app. One island was founded by Feynman, the other about ten years later. What have we found in
-            the thirty years since?
+            up the killer app. One island was founded by Feynman, the other about ten years later. Either way the money
+            comes from governments, directly or through research grants. Classical computers also began with crypto and
+            science, and found other uses once people had them in their hands. But a $100,000, day-long job is not a
+            rapid experimentation loop.
           </Lead>
           <Callout variant="warn" label="Back to the worked example">
             The Hubbard-model calculation from the last slide sits squarely on the simulation island. Even the first
@@ -354,12 +522,23 @@ export const landscapeLecture: Lecture = {
             competitor. Quadrillions of transistors against a few hundred logical qubits is a tall order.
           </Lead>
           <Formula>{"\\text{structure} \\;\\Rightarrow\\; \\text{clever classical method} \\qquad \\text{no structure} \\;\\Rightarrow\\; \\text{nobody pays}"}</Formula>
-          <Callout variant="note" label="A cautionary tale">
-            Quantum machine learning promised exponential advantages until Ewin Tang, then an undergraduate, found an
-            efficient classical method for the same task. That classical algorithm never found a use worth its CPU time,
-            which suggests no-one would have paid for the QPU time either.
-          </Callout>
-          <Refs ids={["tang"]} />
+          <TwoCol
+            left={
+              <Callout variant="note" label="Utility, then rebuttal">
+                IBM&apos;s 2023 Nature paper simulated quantum dynamics on a 127-qubit device and claimed utility before
+                fault tolerance. Within weeks, classical groups reproduced the results with tensor-network methods.
+                Problems people care about have structure, and structure helps classical algorithms too.
+              </Callout>
+            }
+            right={
+              <Callout variant="note" label="A cautionary tale">
+                Quantum machine learning promised exponential advantages until Ewin Tang, then an undergraduate, found
+                an efficient classical method. That algorithm never found a use worth its CPU time, so no-one would have
+                paid for the QPU time either.
+              </Callout>
+            }
+          />
+          <Refs ids={["ibmUtility", "tindall", "tang"]} />
         </>
       ),
     },
