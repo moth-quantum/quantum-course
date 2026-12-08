@@ -138,7 +138,7 @@ export const landscapeLecture: Lecture = {
       id: "eras",
       block: B1,
       title: "Two eras",
-      subtitle: "NISQ and fault tolerance are different machines, not stages of one",
+      subtitle: "NISQ and fault tolerance are different regimes, not just a matter of scale",
       content: (
         <>
           <TwoCol
@@ -294,7 +294,7 @@ export const landscapeLecture: Lecture = {
               />
             }
           />
-          <Callout variant="warn" label="Notice which island this lives on">
+          <Callout variant="warn" label="Hold on to this: it is simulation">
             The first credible useful megaquop application is quantum simulation, and its bar is &ldquo;cannot be done
             trivially by exact diagonalisation&rdquo;, not &ldquo;beats the best classical method&rdquo;. The authors call
             designing megaquop applications of real interest &ldquo;a significant challenge&rdquo;.
@@ -333,7 +333,11 @@ export const landscapeLecture: Lecture = {
             up the killer app. One island was founded by Feynman, the other about ten years later. What have we found in
             the thirty years since?
           </Lead>
-          <Refs ids={["feynman", "shor"]} />
+          <Callout variant="warn" label="Back to the worked example">
+            The Hubbard-model calculation from the last slide sits squarely on the simulation island. Even the first
+            useful megaquop application is one Feynman would have recognised.
+          </Callout>
+          <Refs ids={["feynman", "shor", "riverlane"]} />
         </>
       ),
     },
@@ -549,6 +553,21 @@ export const landscapeLecture: Lecture = {
             with them, and finding that is an exploration problem, not just an engineering one.
           </Callout>
         </>
+      ),
+    },
+    {
+      id: "sources",
+      block: B3,
+      title: "Sources",
+      subtitle: "Everything cited in this lecture",
+      content: (
+        <ol className="flex list-decimal flex-col gap-2 pl-6 text-sm leading-relaxed text-foreground/90">
+          {(Object.keys(REFS) as (keyof typeof REFS)[]).map((id) => (
+            <li key={id} className="text-pretty">
+              {REFS[id]}
+            </li>
+          ))}
+        </ol>
       ),
     },
   ],
