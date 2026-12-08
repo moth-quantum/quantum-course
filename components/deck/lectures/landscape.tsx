@@ -53,6 +53,7 @@ const REFS = {
   shor: "P. W. Shor, “Algorithms for quantum computation: discrete logarithms and factoring,” Proc. 35th FOCS, 124 (1994).",
   tang: "E. Tang, “A quantum-inspired classical algorithm for recommendation systems,” Proc. 51st STOC, 217 (2019); arXiv:1807.04271.",
   motta: "M. Motta et al., “Determining eigenstates and thermal states on a quantum computer using quantum imaginary time evolution,” Nat. Phys. 16, 205 (2020).",
+  motte: "The Motte model, arXiv:2605.22744 (2026).",
 } as const
 
 function Refs({ ids }: { ids: (keyof typeof REFS)[] }) {
@@ -448,38 +449,128 @@ export const landscapeLecture: Lecture = {
     {
       id: "motte",
       block: B3,
-      title: "A precedent",
+      title: "A worked example: two distant points",
       subtitle: "Procedural generation meets imaginary time evolution",
       content: (
         <>
           <Lead>
-            Procedural content generation turned out to have the same mathematics as the quantum imaginary time
-            evolution used to find ground states. Recognising that gave a new formalism for writing quantum software:
-            the Motte model.
+            The Motte model came out of a coincidence between two points on the map, a long way apart.
           </Lead>
           <TwoCol
             left={
-              <Card title="What it gives us" tone="emerald">
+              <Card title="Procedural content generation" tone="emerald">
                 <p className="text-base leading-relaxed text-foreground/90">
-                  Proven universal for BQP, so it is as expressive as circuits, but it makes a new region of the map
-                  natural to explore.
+                  Steer the state by saying what should be true: this region should lean more towards{" "}
+                  <Tex>{"X"}</Tex>, these two should be correlated, that one left alone. Read small groups of qubits by
+                  tomography, work out the local gate that moves them towards the targets, apply, repeat. A designer
+                  never sees a gate.
                 </p>
               </Card>
             }
             right={
-              <Card title="What it does not" tone="amber">
+              <Card title="Quantum imaginary time evolution" tone="cyan">
                 <p className="text-base leading-relaxed text-foreground/90">
-                  It does not reach everywhere. What comes out naturally is still close to where it started: content
-                  generation and imaginary time evolution.
+                  Firmly on the simulation island. A step of <Tex>{"e^{-\\Delta\\tau H}"}</Tex> is not unitary, so it
+                  cannot be applied directly. Measure the local reduced state, solve for the local unitary that best
+                  reproduces the step, apply, repeat.
                 </p>
               </Card>
             }
           />
-          <Callout variant="idea">
-            Make many such points, interpolate between them, draw the map, then build the roads. The roads are the
-            language.
+          <Callout variant="idea" label="The same procedure">
+            In both, the program is a sequence of statements about local Pauli observables, and the device&apos;s report
+            of the current local state fixes the gate. Only the source of the targets differs: a designer&apos;s intent,
+            or a Hamiltonian.
           </Callout>
           <Refs ids={["motta"]} />
+        </>
+      ),
+    },
+    {
+      id: "motte-model",
+      block: B3,
+      title: "Consolidating: the Motte model",
+      subtitle: "Programming by statements about observables",
+      content: (
+        <>
+          <TwoCol
+            ratio="1.1fr 1fr"
+            left={
+              <div className="flex flex-col gap-3">
+                <Bullets
+                  items={[
+                    <>Each layer comes with a pairwise or <Tex>{"k"}</Tex>-local tomography report of the device.</>,
+                    <>Gates are specified by constraints on Pauli observables, and the report fixes them exactly.</>,
+                    <>A classical controller reads each report and can choose new targets at every step.</>,
+                  ]}
+                />
+                <Callout variant="note" label="Dynamics, not destinations">
+                  It describes turn-by-turn updates in a game, or a phrase of music answering the one before.
+                  Optimisation is one thing you can build with it, not what it is.
+                </Callout>
+                <Card title="Universal for BQP" tone="emerald">
+                  <p className="text-base leading-relaxed text-foreground/90">
+                    Equivalent to the circuit model on the device&apos;s coupling graph. With three-body tomography on a
+                    bounded-degree graph, a depth-<Tex>{"D"}</Tex> circuit on <Tex>{"N"}</Tex> qubits costs{" "}
+                    <Tex>{"O(D^2 N \\log N)"}</Tex> elementary operations. Robust to sampling and readout noise in the
+                    tomography; gate noise is outside the proof.
+                  </p>
+                </Card>
+              </div>
+            }
+            right={
+              <div className="flex flex-col gap-3">
+                <Stack
+                  layers={[
+                    { name: "Language", body: "Statements about observables.", color: "var(--emerald)" },
+                    { name: "Compiler", body: "From those statements, through tomography, to gates.", color: "var(--cyan)" },
+                    { name: "Machine code", body: "Circuits.", color: "var(--amber)" },
+                  ]}
+                />
+                <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
+                  Nothing is lost by not writing circuits, and something is gained: you program in terms of what you
+                  observe, which suits humans and AI alike.
+                </p>
+              </div>
+            }
+          />
+          <Refs ids={["motte"]} />
+        </>
+      ),
+    },
+    {
+      id: "motte-reach",
+      block: B3,
+      title: "One road at a time",
+      subtitle: "What one consolidation buys you, and what it does not",
+      content: (
+        <>
+          <Lead>
+            Ask what comes naturally out of the Motte model and the answer is content generation and imaginary time
+            evolution, the two points it started from. It moved us a little way off the simulation island, not across
+            the map.
+          </Lead>
+          <TwoCol
+            left={
+              <Card title="What it buys" tone="emerald">
+                <p className="text-base leading-relaxed text-foreground/90">
+                  A short road between two points, built well enough for others to use.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Finding the rest of the language" tone="amber">
+                <ol className="flex list-decimal flex-col gap-1 pl-5 text-base leading-relaxed text-foreground/90">
+                  <li>Explore somewhere new, usually somewhere strange.</li>
+                  <li>Notice when two distant points share a structure.</li>
+                  <li>Formalise that structure.</li>
+                  <li>Prove it expressive enough to be worth using.</li>
+                  <li>Hand it on.</li>
+                </ol>
+              </Card>
+            }
+          />
+          <Callout variant="idea">The map gets drawn one road at a time, and the roads are the language.</Callout>
         </>
       ),
     },
