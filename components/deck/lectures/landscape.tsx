@@ -55,7 +55,6 @@ const REFS = {
   tindall: "J. Tindall, M. Fishman, E. M. Stoudenmire, D. Sels, “Efficient tensor network simulation of IBM’s Eagle kicked Ising experiment,” PRX Quantum 5, 010308 (2024).",
   tang: "E. Tang, “A quantum-inspired classical algorithm for recommendation systems,” Proc. 51st STOC, 217 (2019); arXiv:1807.04271.",
   motta: "M. Motta et al., “Determining eigenstates and thermal states on a quantum computer using quantum imaginary time evolution,” Nat. Phys. 16, 205 (2020).",
-  motte: "The Motte model, arXiv:2605.22744 (2026).",
 } as const
 
 function Refs({ ids }: { ids: (keyof typeof REFS)[] }) {
@@ -67,28 +66,6 @@ function Refs({ ids }: { ids: (keyof typeof REFS)[] }) {
         ))}
       </ol>
     </footer>
-  )
-}
-
-function Stack({ layers }: { layers: { name: string; body: string; color: string }[] }) {
-  return (
-    <ol className="flex flex-col gap-2" aria-label="Software stack, top to bottom">
-      {layers.map((l, i) => (
-        <li key={l.name} className="flex flex-col gap-1">
-          <div className="rounded-lg border border-border bg-card/60 px-4 py-3" style={{ borderLeftColor: l.color, borderLeftWidth: 4 }}>
-            <div className="font-display text-sm font-semibold" style={{ color: l.color }}>
-              {l.name}
-            </div>
-            <div className="text-sm leading-relaxed text-muted-foreground">{l.body}</div>
-          </div>
-          {i < layers.length - 1 && (
-            <span className="self-center font-mono text-xs text-muted-foreground" aria-hidden="true">
-              ↓
-            </span>
-          )}
-        </li>
-      ))}
-    </ol>
   )
 }
 
@@ -248,7 +225,7 @@ export const landscapeLecture: Lecture = {
   blocks: [
     "From logical qubits to quops: what the hardware can do",
     "Two islands: crypto, simulation and the classical threat",
-    "Exploring beyond circuits: languages, compilers, creativity",
+    "Exploring beyond circuits: transpiling and imaginary time",
   ],
   slides: [
     {
@@ -729,7 +706,7 @@ export const landscapeLecture: Lecture = {
       id: "turing",
       block: B3,
       title: "Circuits are our Turing machine",
-      subtitle: "Complete, foundational and the wrong language for exploring",
+      subtitle: "Complete and foundational, but not how we write software",
       content: (
         <>
           <Lead>
@@ -759,44 +736,9 @@ export const landscapeLecture: Lecture = {
               <>Circuits guide how we build hardware and let us prove a quantum advantage, but nobody sits down and writes software in circuits the way they write Python.</>,
               <>Most platforms build applications from big &ldquo;Duplo blocks&rdquo;: phase estimation, variational methods, the Fourier transform, Trotterization, a little Grover. Some startups, such as Horizon Quantum and Classiq, are built on this approach.</>,
               <>Building only from existing blocks keeps us on the two islands we already know.</>,
-              <>We need something still close to circuits, fully expressive and close to the metal, but not circuits.</>,
             ]}
           />
         </>
-      ),
-    },
-    {
-      id: "stack",
-      block: B3,
-      title: "Language, compiler, transpiler",
-      subtitle: "Circuits stay as the target, not as the way we think",
-      content: (
-        <TwoCol
-          ratio="1fr 1fr"
-          left={
-            <Stack
-              layers={[
-                { name: "Language", body: "An abstraction above circuits, designed for exploring.", color: "var(--emerald)" },
-                { name: "Compiler", body: "Language to circuits. Human insight first, AI where it helps.", color: "var(--cyan)" },
-                { name: "Transpiler", body: "Circuits to better circuits for a specific device.", color: "var(--amber)" },
-                { name: "Hardware", body: "Circuit-based, and staying that way for now.", color: "var(--muted-foreground)" },
-              ]}
-            />
-          }
-          right={
-            <div className="flex flex-col gap-3">
-              <Callout variant="idea">
-                Today most of our tooling lives at the hardware and transpiler levels. The missing pieces are the top two
-                layers, and the compiler between them should not be AI slop: it should encode what humans understand
-                about the problem.
-              </Callout>
-              <Callout variant="cs" label="Compile vs transpile">
-                Compilation goes down a level of abstraction. Transpilation goes from circuits to circuits, adapting
-                them to what a specific device can do.
-              </Callout>
-            </div>
-          }
-        />
       ),
     },
     {
@@ -869,148 +811,6 @@ export const landscapeLecture: Lecture = {
             }
           />
           <Refs ids={["motta"]} />
-        </>
-      ),
-    },
-    {
-      id: "motte",
-      block: B3,
-      title: "A worked example: two distant points",
-      subtitle: "Procedural generation meets imaginary time evolution",
-      content: (
-        <>
-          <Lead>
-            The Motte model came out of a coincidence between two points on the map, a long way apart.
-          </Lead>
-          <TwoCol
-            left={
-              <Card title="Procedural content generation" tone="emerald">
-                <p className="text-base leading-relaxed text-foreground/90">
-                  Steer the state by saying what should be true: this region should lean more towards{" "}
-                  <Tex>{"X"}</Tex>, these two should be correlated, that one left alone. Read small groups of qubits by
-                  tomography, work out the local gate that moves them towards the targets, apply, repeat. A designer
-                  never sees a gate.
-                </p>
-              </Card>
-            }
-            right={
-              <Card title="Quantum imaginary time evolution" tone="cyan">
-                <p className="text-base leading-relaxed text-foreground/90">
-                  Firmly on the simulation island. A step of <Tex>{"e^{-\\Delta\\tau H}"}</Tex> is not unitary, so it
-                  cannot be applied directly. Measure the local reduced state, solve for the local unitary that best
-                  reproduces the step, apply, repeat.
-                </p>
-              </Card>
-            }
-          />
-          <Callout variant="idea" label="The same procedure">
-            In both, the program is a sequence of statements about local Pauli observables, and the device&apos;s report
-            of the current local state fixes the gate. Only the source of the targets differs: a designer&apos;s intent,
-            or a Hamiltonian.
-          </Callout>
-          <Refs ids={["motta"]} />
-        </>
-      ),
-    },
-    {
-      id: "motte-model",
-      block: B3,
-      title: "Consolidating: the Motte model",
-      subtitle: "Programming by statements about observables",
-      content: (
-        <>
-          <TwoCol
-            ratio="1.1fr 1fr"
-            left={
-              <div className="flex flex-col gap-3">
-                <Bullets
-                  items={[
-                    <>Each layer comes with a pairwise or <Tex>{"k"}</Tex>-local tomography report of the device.</>,
-                    <>Gates are specified by constraints on Pauli observables, and the report fixes them exactly.</>,
-                    <>A classical controller reads each report and can choose new targets at every step.</>,
-                  ]}
-                />
-                <Callout variant="note" label="Dynamics, not destinations">
-                  It describes turn-by-turn updates in a game, or a phrase of music answering the one before.
-                  Optimisation is one thing you can build with it, not what it is.
-                </Callout>
-                <Card title="Universal for BQP" tone="emerald">
-                  <p className="text-base leading-relaxed text-foreground/90">
-                    Equivalent to the circuit model on the device&apos;s coupling graph. With three-body tomography on a
-                    bounded-degree graph, a depth-<Tex>{"D"}</Tex> circuit on <Tex>{"N"}</Tex> qubits costs{" "}
-                    <Tex>{"O(D^2 N \\log N)"}</Tex> elementary operations. Robust to sampling and readout noise in the
-                    tomography; gate noise is outside the proof.
-                  </p>
-                </Card>
-              </div>
-            }
-            right={
-              <div className="flex flex-col gap-3">
-                <Stack
-                  layers={[
-                    { name: "Language", body: "Statements about observables.", color: "var(--emerald)" },
-                    { name: "Compiler", body: "From those statements, through tomography, to gates.", color: "var(--cyan)" },
-                    { name: "Machine code", body: "Circuits.", color: "var(--amber)" },
-                  ]}
-                />
-                <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
-                  Nothing is lost by not writing circuits, and something is gained: you program in terms of what you
-                  observe, which suits humans and AI alike.
-                </p>
-              </div>
-            }
-          />
-          <Refs ids={["motte"]} />
-        </>
-      ),
-    },
-    {
-      id: "steering",
-      block: B3,
-      title: "Steering Pauli expectation values",
-      subtitle: "Variables you set, which do not stay independent",
-      content: (
-        <>
-          <Lead>
-            Instead of &ldquo;I have a qubit and I want a Hadamard&rdquo;, think of the Pauli expectation values as the
-            variables your quantum computer holds.
-          </Lead>
-          <Formula>{"\\langle Z \\rangle = p(0) - p(1)"}</Formula>
-          <Bullets
-            items={[
-              <>Measure the expectation values of <Tex>{"X"}</Tex>, <Tex>{"Z"}</Tex> and their correlations.</>,
-              <>Issue commands: change that value to this, and that one to that.</>,
-              <>The compiler adds gates that push the values towards their targets. Then measure again, and repeat.</>,
-            ]}
-          />
-          <Callout variant="physics" label="Where the interesting dynamics come from">
-            The variables do not commute, so they cannot all be well defined at once. Setting one moves the others.
-          </Callout>
-          <Callout variant="idea">
-            More abstract than circuits, but not much more: still single qubits and pairs, not a Fourier transform on
-            the whole QPU. It needs a compiler, and it is universal.
-          </Callout>
-        </>
-      ),
-    },
-    {
-      id: "challenge",
-      block: B3,
-      title: "The challenge",
-      subtitle: "Find a new way of expressing quantum computing",
-      content: (
-        <>
-          <Lead>
-            The Motte model shows that a language between circuits and big building blocks is possible. It is not the
-            answer, but it is a template for what one could look like.
-          </Lead>
-          <Bullets
-            items={[
-              <>Be less conservative: spend less time looking inward and finding new ways to plug together what we already have.</>,
-              <>Look outward, try strange new things, and use AI to help.</>,
-              <>Formalise what works into a language that makes it easier for humans and AI to build new applications together.</>,
-            ]}
-          />
         </>
       ),
     },
