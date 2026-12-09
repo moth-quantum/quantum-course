@@ -54,7 +54,6 @@ const REFS = {
   ibmUtility: "Y. Kim et al., “Evidence for the utility of quantum computing before fault tolerance,” Nature 618, 500 (2023).",
   tindall: "J. Tindall, M. Fishman, E. M. Stoudenmire, D. Sels, “Efficient tensor network simulation of IBM’s Eagle kicked Ising experiment,” PRX Quantum 5, 010308 (2024).",
   tang: "E. Tang, “A quantum-inspired classical algorithm for recommendation systems,” Proc. 51st STOC, 217 (2019); arXiv:1807.04271.",
-  motta: "M. Motta et al., “Determining eigenstates and thermal states on a quantum computer using quantum imaginary time evolution,” Nat. Phys. 16, 205 (2020).",
 } as const
 
 function Refs({ ids }: { ids: (keyof typeof REFS)[] }) {
@@ -225,7 +224,7 @@ export const landscapeLecture: Lecture = {
   blocks: [
     "From logical qubits to quops: what the hardware can do",
     "Two islands: crypto, simulation and the classical threat",
-    "Exploring beyond circuits: transpiling and imaginary time",
+    "Exploring beyond circuits: transpiling",
   ],
   slides: [
     {
@@ -757,60 +756,6 @@ export const landscapeLecture: Lecture = {
             A naive transpiler fixes the star layout with SWAPs around each CNOT. Two seconds of thought gives the better
             circuit: every CNOT from <Tex>{"A"}</Tex>.
           </Callout>
-        </>
-      ),
-    },
-    {
-      id: "imaginary",
-      block: B3,
-      title: "Imaginary time evolution",
-      subtitle: "Same equation, imaginary time, and the dynamics become a filter",
-      content: (
-        <>
-          <TwoCol
-            left={
-              <div className="flex flex-col gap-3">
-                <p className="text-base leading-relaxed text-foreground/90">
-                  The Hamiltonian <Tex>{"H"}</Tex> describes how the particles interact. Its eigenvalues are energies, its
-                  eigenstates the energy eigenstates. Real time evolution:
-                </p>
-                <Formula>{"U(t) = e^{-iHt}"}</Formula>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  You can go many years in this field without remembering whether that sign is plus or minus.
-                </p>
-              </div>
-            }
-            right={
-              <div className="flex flex-col gap-3">
-                <p className="text-base leading-relaxed text-foreground/90">
-                  Set <Tex>{"t = -i\\tau"}</Tex> with <Tex>{"\\tau"}</Tex> real:
-                </p>
-                <Formula>{"e^{-H\\tau} = \\sum_j e^{-E_j \\tau}\\,|E_j\\rangle\\langle E_j|"}</Formula>
-                <p className="text-base leading-relaxed text-foreground/90">
-                  Every term decays, and the lowest energy decays slowest. After normalising, the ground state
-                  dominates.
-                </p>
-              </div>
-            }
-          />
-          <TwoCol
-            left={
-              <Card title="Real time: easy" tone="emerald">
-                <p className="text-base leading-relaxed text-foreground/90">
-                  Trotterization, known since the 1990s.
-                </p>
-              </Card>
-            }
-            right={
-              <Card title="Imaginary time: harder" tone="amber">
-                <p className="text-base leading-relaxed text-foreground/90">
-                  <Tex>{"e^{-H\\tau}"}</Tex> is not unitary, so it is not a gate. Instead, measure the energy, adjust the
-                  circuit to bring it down a little, and repeat: by gradient descent or other methods.
-                </p>
-              </Card>
-            }
-          />
-          <Refs ids={["motta"]} />
         </>
       ),
     },
