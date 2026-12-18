@@ -8,7 +8,6 @@ import { repetitionLecture } from "./repetition"
 import { surfaceLecture } from "./surface"
 import { stabilizerLecture } from "./stabilizer"
 import { deformationLecture } from "./deformation"
-import { landscapeLecture } from "./landscape"
 import { fourierLecture } from "./fourier"
 import { phaseEstimationLecture } from "./phase-estimation"
 import { shorLecture } from "./shor"
@@ -28,5 +27,4 @@ export const LECTURES: Lecture[] = [
   surfaceLecture,
   stabilizerLecture,
   deformationLecture,
-  landscapeLecture,
 ]

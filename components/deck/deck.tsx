@@ -316,14 +316,6 @@ function Home({ lectures, onOpen }: { lectures: Lecture[]; onOpen: (i: number) =
           ))}
         </div>
 
-        <h2 className="mt-14 font-display text-2xl font-bold leading-tight md:text-3xl">Vision</h2>
-
-        <div className="mt-5 grid gap-5 md:grid-cols-3">
-          {indexed.filter(({ l }) => l.group === "vision").map(({ l, i }) => (
-            <LectureCard key={l.id} l={l} onOpen={() => onOpen(i)} />
-          ))}
-        </div>
-
         <h2 className="mt-14 font-display text-2xl font-bold leading-tight md:text-3xl">Interactive Demos</h2>
 
         <div className="mt-5 grid gap-5 md:grid-cols-3">
