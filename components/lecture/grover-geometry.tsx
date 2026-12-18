@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Panel, Slider, Stat } from "./kit"
 import { Tex } from "@/components/math"
 
@@ -181,11 +181,64 @@ export function GroverRotationLab() {
   const [tRaw, setT] = useState(3)
   const t = Math.min(tRaw, tMax)
 
+  const [anim, setAnim] = useState<{ phase: 1 | 2; angle: number; from: number } | null>(null)
+  const rafRef = useRef<number | null>(null)
+
+  const stop = () => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+    rafRef.current = null
+    setAnim(null)
+  }
+  useEffect(() => () => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+  }, [])
+
   const f: Frame = { cx: 150, cy: 150, R: 118 }
   const iterates = useMemo(() => Array.from({ length: t + 1 }, (_, k) => (2 * k + 1) * theta0), [t, theta0])
-  const angle = iterates[t]
+  const restAngle = iterates[t]
+  const angle = anim ? anim.angle : restAngle
   const p = Math.sin(angle) ** 2
   const tip = pt(f, angle)
+  const canStep = !anim && t < tMax
+
+  const playIteration = () => {
+    if (!canStep) return
+    const a0 = restAngle
+    const a1 = -a0
+    const a2 = a1 + 2 * (theta0 - a1)
+    const next = t + 1
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setT(next)
+      return
+    }
+    const FLIP = 900
+    const HOLD = 350
+    const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2)
+    const start = performance.now()
+    const tick = (now: number) => {
+      const e = now - start
+      if (e < FLIP) {
+        setAnim({ phase: 1, from: a0, angle: a0 + (a1 - a0) * ease(e / FLIP) })
+      } else if (e < FLIP + HOLD) {
+        setAnim({ phase: 1, from: a0, angle: a1 })
+      } else if (e < 2 * FLIP + HOLD) {
+        setAnim({ phase: 2, from: a1, angle: a1 + (a2 - a1) * ease((e - FLIP - HOLD) / FLIP) })
+      } else if (e < 2 * FLIP + 2 * HOLD) {
+        setAnim({ phase: 2, from: a1, angle: a2 })
+      } else {
+        rafRef.current = null
+        setAnim(null)
+        setT(next)
+        return
+      }
+      rafRef.current = requestAnimationFrame(tick)
+    }
+    rafRef.current = requestAnimationFrame(tick)
+  }
+
+  const sMirrorA = pt(f, theta0, f.R + 10)
+  const sMirrorB = pt(f, theta0 + Math.PI, f.R + 10)
+  const ghost = anim ? pt(f, anim.from) : null
 
   return (
     <Panel className="p-4 sm:p-5">
@@ -193,7 +246,26 @@ export function GroverRotationLab() {
         <svg viewBox="0 0 300 300" className="mx-auto w-full max-w-72 rounded-lg border border-border bg-secondary/20" role="img" aria-label={`State after ${t} Grover iterations at angle ${((angle * 180) / Math.PI).toFixed(1)} degrees from |s′⟩, success probability ${p.toFixed(3)}`}>
           <Markers id={id} />
           <circle cx={f.cx} cy={f.cy} r={f.R} fill="none" stroke={AXIS} strokeDasharray="2 4" />
-          <line x1={f.cx - f.R - 10} y1={f.cy} x2={f.cx + f.R + 10} y2={f.cy} stroke={AXIS} />
+          <line
+            x1={f.cx - f.R - 10}
+            y1={f.cy}
+            x2={f.cx + f.R + 10}
+            y2={f.cy}
+            stroke={anim?.phase === 1 ? MUTED : AXIS}
+            strokeWidth={anim?.phase === 1 ? 2.5 : 1}
+            style={{ transition: "stroke 200ms, stroke-width 200ms" }}
+          />
+          <line
+            x1={sMirrorB.x}
+            y1={sMirrorB.y}
+            x2={sMirrorA.x}
+            y2={sMirrorA.y}
+            stroke={anim?.phase === 2 ? "var(--foreground)" : ROSE}
+            strokeOpacity={anim?.phase === 2 ? 0.9 : 0.3}
+            strokeWidth={anim?.phase === 2 ? 2 : 1}
+            strokeDasharray="6 4"
+            style={{ transition: "stroke 200ms, stroke-opacity 200ms, stroke-width 200ms" }}
+          />
           <line x1={f.cx} y1={f.cy + f.R + 10} x2={f.cx} y2={f.cy - f.R - 10} stroke={AXIS} />
           <TexAt x={f.cx + f.R + 4} y={f.cy - 12} color={MUTED} anchor="end" size={16}>
             {"|s'\\rangle"}
@@ -207,19 +279,60 @@ export function GroverRotationLab() {
             const q = pt(f, a)
             return <circle key={k} cx={q.x} cy={q.y} r={3} fill={MUTED} opacity={0.35 + (0.5 * k) / Math.max(1, t)} />
           })}
-          <path d={arcPath(f, theta0, angle, 28)} fill="none" stroke={ROSE} strokeOpacity={0.5} strokeWidth={1.5} />
+          {!anim && <path d={arcPath(f, theta0, angle, 28)} fill="none" stroke={ROSE} strokeOpacity={0.5} strokeWidth={1.5} />}
+          {ghost && <line x1={f.cx} y1={f.cy} x2={ghost.x} y2={ghost.y} stroke={MUTED} strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
           <line x1={tip.x} y1={tip.y} x2={tip.x} y2={f.cy} stroke={ROSE} strokeOpacity={0.4} strokeDasharray="3 3" />
           <line x1={f.cx} y1={f.cy} x2={tip.x} y2={tip.y} stroke={ROSE} strokeWidth={3} markerEnd={`url(#${id}-rose)`} />
+          {anim && (
+            <TexAt x={f.cx} y={f.cy + f.R + 2} anchor="middle" color={anim.phase === 1 ? MUTED : "var(--foreground)"} size={13}>
+              {anim.phase === 1 ? "U_f:\\ \\text{reflect across } |s'\\rangle" : "U_s:\\ \\text{reflect across } |s\\rangle"}
+            </TexAt>
+          )}
         </svg>
 
         <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={playIteration}
+              disabled={!canStep}
+              className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+            >
+              {anim ? (anim.phase === 1 ? "Oracle flip…" : "Diffusion flip…") : "Animate one iteration"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                stop()
+                setT(0)
+              }}
+              className="rounded-md border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Reset to t = 0
+            </button>
+            <span className="text-xs text-muted-foreground" aria-live="polite">
+              {anim ? (
+                anim.phase === 1 ? (
+                  <>Step 1: <Tex>{"U_f"}</Tex> flips the sign of the <Tex>{"|w\\rangle"}</Tex> amplitude</>
+                ) : (
+                  <>Step 2: <Tex>{"U_s"}</Tex> reflects about the mean</>
+                )
+              ) : null}
+            </span>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Slider label={<>qubits <Tex>{"n"}</Tex></>} value={n} min={2} max={8} step={1} onChange={(v) => setN(Math.round(v))} format={(v) => `${v}  (N = ${2 ** v})`} accent={ROSE} />
-            <Slider label={<>iterations <Tex>{"t"}</Tex></>} value={t} min={0} max={tMax} step={1} onChange={(v) => setT(Math.round(v))} format={(v) => `${v}`} accent={ROSE} />
+            <Slider label={<>qubits <Tex>{"n"}</Tex></>} value={n} min={2} max={8} step={1} onChange={(v) => {
+                stop()
+                setN(Math.round(v))
+              }} format={(v) => `${v}  (N = ${2 ** v})`} accent={ROSE} />
+            <Slider label={<>iterations <Tex>{"t"}</Tex></>} value={t} min={0} max={tMax} step={1} onChange={(v) => {
+                stop()
+                setT(Math.round(v))
+              }} format={(v) => `${v}`} accent={ROSE} />
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Stat label={<span className="normal-case"><Tex>{"\\theta_0"}</Tex></span>} value={`${((theta0 * 180) / Math.PI).toFixed(2)}°`} />
-            <Stat label={<span className="normal-case"><Tex>{"(2t+1)\\theta_0"}</Tex></span>} value={`${((angle * 180) / Math.PI).toFixed(1)}°`} />
+            <Stat label={<span className="normal-case"><Tex>{anim ? "\\text{angle}" : "(2t+1)\\theta_0"}</Tex></span>} value={`${((angle * 180) / Math.PI).toFixed(1)}°`} />
             <Stat label="best t" value={tOpt} />
             <Stat label="p(success)" value={p.toFixed(3)} tone={p > 0.9 ? "good" : p < 0.3 ? "bad" : "accent"} />
           </div>
