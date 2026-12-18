@@ -291,7 +291,7 @@ function Home({ lectures, onOpen }: { lectures: Lecture[]; onOpen: (i: number) =
           ))}
         </div>
 
-        <h2 className="mt-14 font-display text-2xl font-bold leading-tight md:text-3xl">Quantum error correction</h2>
+        <h2 className="mt-14 font-display text-2xl font-bold leading-tight md:text-3xl">Noise, mitigation and error correction</h2>
 
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           {indexed.filter(({ l }) => l.group === "qec").map(({ l, i }) => (

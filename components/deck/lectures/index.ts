@@ -12,6 +12,7 @@ import { landscapeLecture } from "./landscape"
 import { fourierLecture } from "./fourier"
 import { phaseEstimationLecture } from "./phase-estimation"
 import { shorLecture } from "./shor"
+import { noiseLecture } from "./noise"
 
 export const LECTURES: Lecture[] = [
   qubitLecture,
@@ -22,6 +23,7 @@ export const LECTURES: Lecture[] = [
   fourierLecture,
   phaseEstimationLecture,
   shorLecture,
+  noiseLecture,
   repetitionLecture,
   surfaceLecture,
   stabilizerLecture,
