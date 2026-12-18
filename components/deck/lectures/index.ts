@@ -8,6 +8,8 @@ import { repetitionLecture } from "./repetition"
 import { surfaceLecture } from "./surface"
 import { stabilizerLecture } from "./stabilizer"
 import { deformationLecture } from "./deformation"
+import { basicAlgsLecture } from "./basic-algs"
+import { groverLecture } from "./grover"
 import { fourierLecture } from "./fourier"
 import { phaseEstimationLecture } from "./phase-estimation"
 import { shorLecture } from "./shor"
@@ -19,6 +21,8 @@ export const LECTURES: Lecture[] = [
   linalg2Lecture,
   matricesLecture,
   circuitsLecture,
+  basicAlgsLecture,
+  groverLecture,
   fourierLecture,
   phaseEstimationLecture,
   shorLecture,
