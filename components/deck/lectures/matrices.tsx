@@ -49,7 +49,7 @@ export const matricesLecture: Lecture = {
               <Card title="Where it goes" tone="cyan">
                 <p className="text-sm text-foreground/85">
                   By the end we can build any gate of the form{" "}
-                  <Tex>{"e^{i\\theta/2\\,P_{n-1}\\otimes\\cdots\\otimes P_0}"}</Tex> — the seed of{" "}
+                  <Tex>{"e^{-i\\theta/2\\,P_0\\otimes\\cdots\\otimes P_{n-1}}"}</Tex> — the seed of{" "}
                   <Term>universality</Term>, which comes next.
                 </p>
               </Card>
@@ -367,6 +367,149 @@ export const matricesLecture: Lecture = {
       ),
     },
     {
+      id: "phases",
+      block: B3,
+      title: "Global vs relative phase",
+      subtitle: "One is invisible, the other is everything",
+      content: (
+        <>
+          <Lead>
+            Multiplying a whole state by <Tex>{"e^{i\\phi}"}</Tex> changes nothing measurable: every probability{" "}
+            <Tex>{"|\\langle x|\\psi\\rangle|^{2}"}</Tex> and every expectation value is unchanged. That is a{" "}
+            <Term>global phase</Term>.
+          </Lead>
+          <Formula>{"e^{i\\phi}|\\psi\\rangle\\ \\sim\\ |\\psi\\rangle"}</Formula>
+          <TwoCol
+            left={
+              <Card title="Relative phase" tone="rose">
+                <p className="mb-2 text-sm text-foreground/85">
+                  A phase on <em>one</em> component is different. These two states are orthogonal:
+                </p>
+                <TexBlock>{"|+\\rangle=\\tfrac{1}{\\sqrt2}(|0\\rangle+|1\\rangle),\\quad |-\\rangle=\\tfrac{1}{\\sqrt2}(|0\\rangle-|1\\rangle)"}</TexBlock>
+              </Card>
+            }
+            right={
+              <Card title="Why it matters for gates" tone="cyan">
+                <p className="text-sm text-foreground/85">
+                  Gates equal up to a global phase are the same gate physically:{" "}
+                  <Tex>{"R_z(\\theta)=e^{-i\\theta/2}\\,\\mathrm{diag}(1,e^{i\\theta})"}</Tex>. Inside a{" "}
+                  <em>controlled</em> gate, though, that phase becomes relative and does matter.
+                </p>
+              </Card>
+            }
+          />
+        </>
+      ),
+    },
+    {
+      id: "named",
+      block: B4,
+      title: "The named single-qubit gates",
+      subtitle: "H, S and T, and how they relate",
+      content: (
+        <>
+          <Lead>
+            Beyond the Paulis, three single-qubit gates appear everywhere. Each is a fixed matrix in the computational
+            basis.
+          </Lead>
+          <Formula>{"H=\\tfrac{1}{\\sqrt2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix},\\qquad S=\\begin{pmatrix}1&0\\\\0&i\\end{pmatrix},\\qquad T=\\begin{pmatrix}1&0\\\\0&e^{i\\pi/4}\\end{pmatrix}"}</Formula>
+          <Bullets
+            items={[
+              <>
+                <Tex>{"H"}</Tex> swaps the <Tex>{"Z"}</Tex>- and <Tex>{"X"}</Tex>-bases:{" "}
+                <Tex>{"H|0\\rangle=|+\\rangle,\\ H|1\\rangle=|-\\rangle"}</Tex>, and <Tex>{"H^{2}=\\mathbb{1}"}</Tex>.
+              </>,
+              <>
+                <Tex>{"T^{2}=S,\\ S^{2}=Z"}</Tex>: each is a square root of the next.
+              </>,
+              <>
+                Up to global phase, <Tex>{"S=R_z(\\pi/2)"}</Tex> and <Tex>{"T=R_z(\\pi/4)"}</Tex> (with the minus-sign
+                convention).
+              </>,
+              <>
+                <Tex>{"H"}</Tex> and <Tex>{"S"}</Tex> are Cliffords; <Tex>{"T"}</Tex> is not.
+              </>,
+            ]}
+          />
+        </>
+      ),
+    },
+    {
+      id: "two-qubit",
+      block: B4,
+      title: "Two-qubit gates: CNOT, CZ, SWAP",
+      subtitle: "Written as outer products, qubit 0 on the left",
+      content: (
+        <>
+          <Lead>
+            The two-qubit gates are easiest to read as sums of projectors on the control. Qubit 0 is the left tensor
+            factor.
+          </Lead>
+          <TwoCol
+            left={
+              <Card title="Controlled-NOT and controlled-Z" tone="amber">
+                <TexBlock>{"C_x^{0,1}=|0\\rangle\\langle0|\\otimes\\mathbb{1}+|1\\rangle\\langle1|\\otimes X"}</TexBlock>
+                <div className="mt-2" />
+                <TexBlock>{"CZ=|0\\rangle\\langle0|\\otimes\\mathbb{1}+|1\\rangle\\langle1|\\otimes Z"}</TexBlock>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  CZ is symmetric in its two qubits, and <Tex>{"CZ=(\\mathbb{1}\\otimes H)\\,C_x^{0,1}\\,(\\mathbb{1}\\otimes H)"}</Tex>.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="SWAP" tone="cyan">
+                <TexBlock>{"\\mathrm{SWAP}\\,|a\\rangle|b\\rangle=|b\\rangle|a\\rangle"}</TexBlock>
+                <div className="mt-2" />
+                <TexBlock>{"\\mathrm{SWAP}=C_x^{0,1}\\,C_x^{1,0}\\,C_x^{0,1}"}</TexBlock>
+                <p className="mt-2 text-sm text-muted-foreground">Three CNOTs, alternating direction.</p>
+              </Card>
+            }
+          />
+          <Callout variant="note">
+            All three are Cliffords: under conjugation, <Tex>{"C_x^{0,1}"}</Tex> sends{" "}
+            <Tex>{"X\\otimes\\mathbb{1}\\to X\\otimes X"}</Tex> and <Tex>{"\\mathbb{1}\\otimes Z\\to Z\\otimes Z"}</Tex>.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "bell-ghz",
+      block: B4,
+      title: "Bell and GHZ states",
+      subtitle: "A Hadamard and CNOTs make entanglement",
+      content: (
+        <>
+          <Lead>
+            Start in <Tex>{"|00\\rangle"}</Tex>, apply <Tex>{"H"}</Tex> to qubit 0, then <Tex>{"C_x^{0,1}"}</Tex>:
+          </Lead>
+          <Formula>{"|00\\rangle\\xrightarrow{H_0}\\tfrac{1}{\\sqrt2}(|00\\rangle+|10\\rangle)\\xrightarrow{C_x^{0,1}}\\tfrac{1}{\\sqrt2}(|00\\rangle+|11\\rangle)=|\\Phi^{+}\\rangle"}</Formula>
+          <TwoCol
+            left={
+              <Card title="The four Bell states" tone="violet">
+                <TexBlock>{"|\\Phi^{\\pm}\\rangle=\\tfrac{1}{\\sqrt2}(|00\\rangle\\pm|11\\rangle)"}</TexBlock>
+                <div className="mt-2" />
+                <TexBlock>{"|\\Psi^{\\pm}\\rangle=\\tfrac{1}{\\sqrt2}(|01\\rangle\\pm|10\\rangle)"}</TexBlock>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  An orthonormal basis, reached from <Tex>{"|00\\rangle,|01\\rangle,|10\\rangle,|11\\rangle"}</Tex> by the
+                  same circuit.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="GHZ" tone="emerald">
+                <p className="mb-2 text-sm text-foreground/85">Keep adding CNOTs from qubit 0:</p>
+                <TexBlock>{"|\\mathrm{GHZ}_n\\rangle=\\tfrac{1}{\\sqrt2}(|0\\cdots0\\rangle+|1\\cdots1\\rangle)"}</TexBlock>
+              </Card>
+            }
+          />
+          <Callout variant="idea">
+            None of these can be written as a tensor product of single-qubit states — that is what{" "}
+            <Term>entangled</Term> means.
+          </Callout>
+        </>
+      ),
+    },
+    {
       id: "clifford",
       block: B4,
       title: "Cliffords",
@@ -413,9 +556,14 @@ export const matricesLecture: Lecture = {
           <Lead>
             A rotation about the <Tex>{"x"}</Tex>-axis by <Tex>{"\\pi"}</Tex> gives <Tex>{"X"}</Tex> (a Clifford); by{" "}
             <Tex>{"\\pi/2"}</Tex> also a Clifford; <em>everything else is non-Clifford.</em> Each is{" "}
-            <Tex>{"e^{iH}"}</Tex> with the generator a Pauli times <Tex>{"\\theta/2"}</Tex>:
+            <Tex>{"e^{iH}"}</Tex> with the generator a Pauli times <Tex>{"-\\theta/2"}</Tex>:
           </Lead>
-          <Formula>{"R_x(\\theta)=e^{iX\\theta/2},\\quad R_y(\\theta)=e^{iY\\theta/2},\\quad R_z(\\theta)=e^{iZ\\theta/2}"}</Formula>
+          <Formula>{"R_x(\\theta)=e^{-iX\\theta/2},\\quad R_y(\\theta)=e^{-iY\\theta/2},\\quad R_z(\\theta)=e^{-iZ\\theta/2}"}</Formula>
+          <Callout variant="warn" label="Sign convention">
+            We use the minus sign throughout, matching the course notes and Linear Algebra II. Never mix conventions:
+            with it, <Tex>{"R_z(\\pi/4)=e^{-i\\pi/8}\\,T"}</Tex>; with a plus sign you would get <Tex>{"T^{\\dagger}"}</Tex>{" "}
+            instead.
+          </Callout>
           <BlochPlayground />
         </>
       ),
@@ -429,10 +577,10 @@ export const matricesLecture: Lecture = {
         <>
           <Lead>
             Suppose we can do <Tex>{"R_x"}</Tex> but want <Tex>{"R_z"}</Tex>, and we also have a Hadamard. The only
-            difference between <Tex>{"e^{iZ\\theta/2}"}</Tex> and <Tex>{"e^{iX\\theta/2}"}</Tex> is their eigenbasis — and
+            difference between <Tex>{"e^{-iZ\\theta/2}"}</Tex> and <Tex>{"e^{-iX\\theta/2}"}</Tex> is their eigenbasis — and
             a Hadamard is exactly the basis change between them.
           </Lead>
-          <Formula>{"R_z(\\theta)=e^{iZ\\theta/2}=H\\,e^{iX\\theta/2}\\,H^{\\dagger}=e^{i(HXH^{\\dagger})\\theta/2}"}</Formula>
+          <Formula>{"R_z(\\theta)=e^{-iZ\\theta/2}=H\\,e^{-iX\\theta/2}\\,H^{\\dagger}=e^{-i(HXH^{\\dagger})\\theta/2}"}</Formula>
           <p className="max-w-3xl text-muted-foreground">
             The key move: because a unitary shares its eigenbasis with the Hermitian generator, we can pull the Clifford
             conjugation <em>up into the exponent</em> and apply it to the generator directly. That trick returns
@@ -453,19 +601,21 @@ export const matricesLecture: Lecture = {
       content: (
         <>
           <Lead>
-            Tensor a single-qubit <Tex>{"e^{i\\theta/2\\,X}"}</Tex> up with identities, then conjugate by controlled-NOTs.
-            Pulling the CNOTs into the exponent and using <Tex>{"C_x(X\\otimes I)C_x=X\\otimes X"}</Tex>:
+            Tensor a single-qubit <Tex>{"e^{-i\\theta/2\\,X}"}</Tex> on qubit 0 up with identities, then conjugate by a
+            CNOT controlled on qubit 0 and targeting qubit 1. Pulling the CNOT into the exponent and using{" "}
+            <Tex>{"C_x(X\\otimes I)C_x=X\\otimes X"}</Tex>:
           </Lead>
-          <Formula>{"C_x^{3,2}\\,e^{i\\theta/2\\,X\\otimes\\mathbb{1}\\otimes\\mathbb{1}\\otimes\\mathbb{1}}\\,C_x^{3,2}=e^{i\\theta/2\\,X\\otimes\\mathbb{1}\\otimes X\\otimes\\mathbb{1}}"}</Formula>
+          <Formula>{"C_x^{0,1}\\,e^{-i\\theta/2\\,X\\otimes\\mathbb{1}\\otimes\\mathbb{1}\\otimes\\mathbb{1}}\\,C_x^{0,1}=e^{-i\\theta/2\\,X\\otimes X\\otimes\\mathbb{1}\\otimes\\mathbb{1}}"}</Formula>
           <p className="max-w-3xl text-muted-foreground">
-            More CNOTs spread it further to <Tex>{"e^{i\\theta/2\\,X\\otimes X\\otimes X\\otimes X}"}</Tex> — an{" "}
-            <Term>entangling</Term> operation, not independent single-qubit rotations. A Hadamard on one qubit then
-            trades that <Tex>{"X"}</Tex> for a <Tex>{"Z"}</Tex>:
+            Tensor factors are ordered qubit 0, 1, 2, 3 from left to right. More CNOTs spread it further to{" "}
+            <Tex>{"e^{-i\\theta/2\\,X\\otimes X\\otimes X\\otimes X}"}</Tex> — an <Term>entangling</Term> operation, not
+            independent single-qubit rotations. A Hadamard on qubit 1 then trades that <Tex>{"X"}</Tex> for a{" "}
+            <Tex>{"Z"}</Tex>:
           </p>
-          <Formula>{"H_2\\,e^{i\\theta/2\\,X\\otimes X\\otimes X\\otimes X}\\,H_2^{\\dagger}=e^{i\\theta/2\\,X\\otimes Z\\otimes X\\otimes X}"}</Formula>
+          <Formula>{"H_1\\,e^{-i\\theta/2\\,X\\otimes X\\otimes X\\otimes X}\\,H_1^{\\dagger}=e^{-i\\theta/2\\,X\\otimes Z\\otimes X\\otimes X}"}</Formula>
           <Callout variant="idea" label="The punchline">
             With just the <Tex>{"x"}</Tex>-rotation, the Hadamard, <Tex>{"S"}</Tex>, and the controlled-NOT, we can build
-            any gate of the form <Tex>{"e^{i\\theta/2\\,P_{n-1}\\otimes\\cdots\\otimes P_0}"}</Tex>. Next time we&apos;ll
+            any gate of the form <Tex>{"e^{-i\\theta/2\\,P_0\\otimes\\cdots\\otimes P_{n-1}}"}</Tex>. Next time we&apos;ll
             define <Term>universality</Term> and prove this gate set can do anything a quantum computer can.
           </Callout>
         </>

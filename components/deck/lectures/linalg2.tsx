@@ -103,7 +103,7 @@ export const linalg2Lecture: Lecture = {
           <Formula>{"X=(+1)\\,|+\\rangle\\langle+|+(-1)\\,|-\\rangle\\langle-|"}</Formula>
           <Callout variant="idea">
             That is the whole recipe: find the eigenvectors, read off the eigenvalues (not always <Tex>{"\\pm1"}</Tex>),
-            and write out the sum. Checking <Tex>{"X|-\\rangle"}</Tex> by hand is on the exercise sheet.
+            and write out the sum. Try checking <Tex>{"X|-\\rangle=-|-\\rangle"}</Tex> by hand.
           </Callout>
         </>
       ),
@@ -190,7 +190,7 @@ export const linalg2Lecture: Lecture = {
           <p className="max-w-3xl text-muted-foreground">
             For normalised vectors the right-hand side is 1, reached exactly when <Tex>{"v"}</Tex> and{" "}
             <Tex>{"w"}</Tex> are the same state (up to a phase). Written out in components it constrains products of
-            coefficients, which is what makes it useful in proofs. Proving it is an exercise.
+            coefficients, which is what makes it useful in proofs.
           </p>
           <CauchySchwarzLab />
           <Callout variant="cs" label="Summary">
@@ -250,6 +250,31 @@ export const linalg2Lecture: Lecture = {
             Read it as a recipe: to apply <Tex>{"A"}</Tex> to a state, decompose the state into eigenvectors, multiply
             each piece by its eigenvalue, and add up. This one decomposition powers measurement (the{" "}
             <Tex>{"|v_k\\rangle\\langle v_k|"}</Tex> are the outcome projectors) and — next — functions of operators.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "projectors",
+      block: B1,
+      title: "Projectors and positive operators",
+      subtitle: "The operators behind measurement",
+      content: (
+        <>
+          <Lead>
+            A <Term>projector</Term> is a Hermitian operator with <Tex>{"P^2=P"}</Tex>. Its eigenvalues are only{" "}
+            <Tex>{"0"}</Tex> and <Tex>{"1"}</Tex>, and it keeps the part of a state lying in a subspace:
+          </Lead>
+          <Formula>{"P=\\sum_{k\\in S}|v_k\\rangle\\langle v_k|,\\qquad P^\\dagger=P,\\qquad P^2=P"}</Formula>
+          <p className="max-w-3xl text-muted-foreground">
+            Example: <Tex>{"|0\\rangle\\langle0|=\\tfrac12(I+Z)"}</Tex> projects onto <Tex>{"|0\\rangle"}</Tex>, and the
+            projectors for a full orthonormal basis sum to the identity. An operator is{" "}
+            <Term>positive</Term> (<Tex>{"A\\ge0"}</Tex>) if <Tex>{"\\langle\\psi|A|\\psi\\rangle\\ge0"}</Tex> for
+            every <Tex>{"|\\psi\\rangle"}</Tex>, which for a Hermitian operator means all eigenvalues are non-negative.
+          </p>
+          <Callout variant="idea">
+            Projectors are positive, and <Tex>{"p=\\langle\\psi|P|\\psi\\rangle"}</Tex> is the probability of landing in
+            their subspace. Density matrices are also positive operators, ones with trace 1.
           </Callout>
         </>
       ),
@@ -389,7 +414,10 @@ export const linalg2Lecture: Lecture = {
             items={[
               <>Measuring one qubit of a Bell pair instantly fixes the other&apos;s outcome — perfectly correlated.</>,
               <>Neither qubit has a state of its own; each is <em>maximally mixed</em> on its own.</>,
-              <>Entanglement is the resource behind teleportation, dense coding, and the speedups to come.</>,
+              <>
+                Entanglement is the resource behind teleportation and dense coding, and it appears in the algorithms to
+                come, but on its own it does not explain their speedups.
+              </>,
             ]}
           />
           <Callout variant="cs">

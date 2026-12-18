@@ -33,7 +33,7 @@ export const phaseEstimationLecture: Lecture = {
             left={
               <Bullets
                 items={[
-                  <><Term>Assumption 1</Term>: we can prepare <Tex>{"|u\\rangle"}</Tex>. Strong — but Section 5.4 shows failure is benign.</>,
+                  <><Term>Assumption 1</Term>: we can prepare <Tex>{"|u\\rangle"}</Tex>. Strong — but Section 5.4 of the course notes shows failure is benign.</>,
                   <><Term>Assumption 2</Term>: we can apply <Tex>{"C\\text{-}U^{2^j}"}</Tex> for <Tex>{"j<t"}</Tex> without <Tex>{"2^j"}</Tex> brute-force repetitions.</>,
                 ]}
               />
@@ -169,7 +169,7 @@ export const phaseEstimationLecture: Lecture = {
             The same leakage as a period that does not divide the register. For <Tex>{"\\varphi=1/6"}</Tex> the peak carries
             about 0.68 at both <Tex>{"t=4"}</Tex> and <Tex>{"t=6"}</Tex>: more qubits buy a finer grid, not a taller peak.
           </Lead>
-          <Callout variant="idea" label="Theorem 5.1">
+          <Callout variant="idea" label="Theorem 5.1 (course notes)">
             The best <Tex>{"t"}</Tex>-bit estimate <Tex>{"b"}</Tex> is returned with <Tex>{"p(b)\\ge 4/\\pi^2\\approx0.405"}</Tex>,
             independent of <Tex>{"\\varphi"}</Tex> and <Tex>{"t"}</Tex>. Proof: <Tex>{"|\\sin\\pi x|\\ge2|x|"}</Tex> on top,{" "}
             <Tex>{"|\\sin\\theta|\\le|\\theta|"}</Tex> below; everything cancels.

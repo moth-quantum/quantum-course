@@ -389,7 +389,7 @@ export const shorLecture: Lecture = {
               </thead>
               <tbody>
                 <tr className="border-t border-border">
-                  <td className="px-4 py-2">Deutsch–Jozsa, BV</td>
+                  <td className="px-4 py-2">Bernstein–Vazirani</td>
                   <td className="px-4 py-2"><Tex>{"(\\mathbb Z_2)^n"}</Tex></td>
                   <td className="px-4 py-2">from the hidden string</td>
                 </tr>

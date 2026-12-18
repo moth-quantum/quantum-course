@@ -66,7 +66,7 @@ export const fourierLecture: Lecture = {
                     <Term>Gate</Term>, <Term>space</Term> and <Term>query</Term> complexity are different costs. This
                     block counts queries.
                   </>,
-                  <>Factoring is not believed NP-complete; no quantum algorithm solves NP-complete problems efficiently.</>,
+                  <>Factoring is not believed NP-complete; no known quantum algorithm solves NP-complete problems efficiently.</>,
                 ]}
               />
             </>
@@ -172,7 +172,7 @@ export const fourierLecture: Lecture = {
                 Promise: <Tex>{"f(x)=f(y)\\iff y\\in\\{x,\\,x\\oplus c\\}"}</Tex>. Find the period <Tex>{"c"}</Tex>.
                 Classically this is collision hunting: <Tex>{"\\Omega(2^{n/2})"}</Tex> queries.
               </Lead>
-              <Formula>{"\\tfrac{1}{\\sqrt2}\\big(|x_0\\rangle+|x_0\\oplus c\\rangle\\big)\\xrightarrow{H^{\\otimes n}}\\sum_y(-1)^{x_0\\cdot y}\\big[1+(-1)^{c\\cdot y}\\big]|y\\rangle"}</Formula>
+              <Formula>{"\\tfrac{1}{\\sqrt2}\\big(|x_0\\rangle+|x_0\\oplus c\\rangle\\big)\\xrightarrow{H^{\\otimes n}}\\tfrac{1}{\\sqrt{2^{n+1}}}\\sum_y(-1)^{x_0\\cdot y}\\big[1+(-1)^{c\\cdot y}\\big]|y\\rangle"}</Formula>
             </>
           }
           right={

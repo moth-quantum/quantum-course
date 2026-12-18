@@ -42,7 +42,7 @@ export const circuitsLecture: Lecture = {
             left={
               <Card title="Where this sits" tone="cyan">
                 <p className="text-sm text-foreground/85">
-                  You already have the Paulis, <Tex>{"e^{i\\theta/2\\,P}"}</Tex> gates, the Cliffords, and{" "}
+                  You already have the Paulis, <Tex>{"e^{-i\\theta/2\\,P}"}</Tex> gates, the Cliffords, and{" "}
                   <Tex>{"U=e^{iH}"}</Tex>. Here we ask what they can collectively achieve.
                 </p>
               </Card>
@@ -220,28 +220,28 @@ export const circuitsLecture: Lecture = {
             left={
               <Card title="Single qubit → all axes" tone="cyan">
                 <p className="mb-2 text-sm text-foreground/85">
-                  Start from <Tex>{"R_x = e^{i\\frac{\\theta}{2}X}"}</Tex>. The single-qubit Cliffords conjugate it into{" "}
-                  <Tex>{"e^{i\\frac{\\theta}{2}Y}"}</Tex>, <Tex>{"e^{-i\\frac{\\theta}{2}X}"}</Tex>, and so on.
+                  Start from <Tex>{"R_x = e^{-i\\frac{\\theta}{2}X}"}</Tex>. The single-qubit Cliffords conjugate it into{" "}
+                  <Tex>{"e^{-i\\frac{\\theta}{2}Y}"}</Tex>, <Tex>{"e^{i\\frac{\\theta}{2}X}"}</Tex>, and so on.
                 </p>
-                <TexBlock>{"e^{i\\frac{\\theta}{2}X}"}</TexBlock>
+                <TexBlock>{"e^{-i\\frac{\\theta}{2}X}"}</TexBlock>
               </Card>
             }
             right={
               <Card title="Two qubits → Pauli strings" tone="violet">
                 <p className="mb-2 text-sm text-foreground/85">
-                  The controlled-NOT lifts it to two qubits — <Tex>{"e^{i\\frac{\\theta}{2}X\\otimes X}"}</Tex>, then{" "}
+                  The controlled-NOT lifts it to two qubits — <Tex>{"e^{-i\\frac{\\theta}{2}X\\otimes X}"}</Tex>, then{" "}
                   <Tex>{"X\\otimes Z"}</Tex>, <Tex>{"Y\\otimes X"}</Tex>, and onward.
                 </p>
-                <TexBlock>{"e^{i\\frac{\\theta}{2}X\\otimes X}"}</TexBlock>
+                <TexBlock>{"e^{-i\\frac{\\theta}{2}X\\otimes X}"}</TexBlock>
               </Card>
             }
           />
-          <Formula>{"e^{i\\frac{\\theta}{2}P}, \\qquad P = P_{n-1}\\otimes\\cdots\\otimes P_0, \\qquad P_j \\in \\{X,Y,Z,I\\}"}</Formula>
+          <Formula>{"e^{-i\\frac{\\theta}{2}P}, \\qquad P = P_0\\otimes\\cdots\\otimes P_{n-1}, \\qquad P_j \\in \\{X,Y,Z,I\\}"}</Formula>
           <p className="max-w-3xl text-muted-foreground">
             So we can build any single multi-qubit Pauli-string rotation. But not every unitary has this form — we still
             need combinations of different Pauli strings. The simplest missing case:
           </p>
-          <Formula>{"e^{i\\left(\\frac{\\theta}{2}P + \\frac{\\theta'}{2}P'\\right)}"}</Formula>
+          <Formula>{"e^{-i\\left(\\frac{\\theta}{2}P + \\frac{\\theta'}{2}P'\\right)}"}</Formula>
         </>
       ),
     },
@@ -256,12 +256,13 @@ export const circuitsLecture: Lecture = {
             The naive idea: remember from school that <Tex>{"e^x e^y = e^{x+y}"}</Tex>, so just do the two gates in a
             row. Prove it with Taylor series and watch closely.
           </Lead>
-          <Formula>{"\\big(1+x+O(x^2)\\big)\\big(1+y+O(y^2)\\big) = 1 + x + y + xy + yx + \\cdots"}</Formula>
+          <Formula>{"e^{x}e^{y}=\\big(1+x+\\tfrac{x^2}{2}+\\cdots\\big)\\big(1+y+\\tfrac{y^2}{2}+\\cdots\\big) = 1 + x + y + \\tfrac{x^2}{2} + xy + \\tfrac{y^2}{2} + \\cdots"}</Formula>
+          <Formula>{"e^{x+y}=1+(x+y)+\\tfrac{(x+y)^2}{2}+\\cdots = 1 + x + y + \\tfrac{x^2}{2} + \\tfrac{xy+yx}{2} + \\tfrac{y^2}{2} + \\cdots"}</Formula>
           <TwoCol
             left={
               <Card title="The hidden assumption" tone="rose">
                 <p className="mb-2 text-sm text-foreground/85">
-                  Why write <Tex>{"xy + yx"}</Tex> rather than <Tex>{"2xy"}</Tex>? Because the shortcut secretly uses{" "}
+                  The second-order terms agree only if <Tex>{"xy = \\tfrac12(xy+yx)"}</Tex>, i.e.{" "}
                   <Tex>{"xy = yx"}</Tex> — commuting. For ordinary numbers that&apos;s so ingrained we never notice.
                 </p>
                 <TexBlock>{"e^A e^B = e^{A+B} \\quad \\text{only if} \\quad AB = BA"}</TexBlock>
@@ -288,12 +289,12 @@ export const circuitsLecture: Lecture = {
       content: (
         <>
           <Lead>
-            We want <Tex>{"e^{i(\\frac{\\theta}{2}P + \\frac{\\theta'}{2}P')}"}</Tex> to equal{" "}
-            <Tex>{"e^{i\\frac{\\theta}{2}P}\\,e^{i\\frac{\\theta'}{2}P'}"}</Tex>, since we can do each factor. Exactly,
+            We want <Tex>{"e^{-i(\\frac{\\theta}{2}P + \\frac{\\theta'}{2}P')}"}</Tex> to equal{" "}
+            <Tex>{"e^{-i\\frac{\\theta}{2}P}\\,e^{-i\\frac{\\theta'}{2}P'}"}</Tex>, since we can do each factor. Exactly,
             it fails — they don&apos;t commute. But take the <Tex>{"N"}</Tex>th root of both sides: a much smaller angle{" "}
             <Tex>{"\\theta/2N"}</Tex>.
           </Lead>
-          <Formula>{"U^{1/N} \\approx e^{i\\frac{\\theta}{2N}P}\\,e^{i\\frac{\\theta'}{2N}P'}"}</Formula>
+          <Formula>{"U^{1/N} \\approx e^{-i\\frac{\\theta}{2N}P}\\,e^{-i\\frac{\\theta'}{2N}P'}"}</Formula>
           <TwoCol
             left={
               <Card title="Small angles nearly commute" tone="cyan">
@@ -310,7 +311,7 @@ export const circuitsLecture: Lecture = {
                   Take the <Tex>{"N"}</Tex>th <em>power</em> of both sides — the approximation survives, and{" "}
                   <Tex>{"(U^{1/N})^N = U"}</Tex>.
                 </p>
-                <TexBlock>{"U = \\left(e^{i\\frac{\\theta}{2N}P}\\,e^{i\\frac{\\theta'}{2N}P'}\\right)^{N} + \\delta"}</TexBlock>
+                <TexBlock>{"U = \\left(e^{-i\\frac{\\theta}{2N}P}\\,e^{-i\\frac{\\theta'}{2N}P'}\\right)^{N} + \\delta"}</TexBlock>
               </Card>
             }
           />
@@ -349,10 +350,10 @@ export const circuitsLecture: Lecture = {
             right={
               <Card title="Each term is a gate we have" tone="violet">
                 <p className="mb-2 text-sm text-foreground/85">
-                  Each term is exactly an <Tex>{"e^{i\\frac{\\theta}{2}P_j}"}</Tex> gate, with the angle set by the
+                  Each term is exactly an <Tex>{"e^{-i\\frac{\\theta}{2}P_j}"}</Tex> gate, with the angle set by the
                   coupling:
                 </p>
-                <TexBlock>{"e^{i\\frac{\\theta}{2}P_j}, \\qquad \\frac{\\theta}{2} = J_j"}</TexBlock>
+                <TexBlock>{"e^{-i\\frac{\\theta}{2}P_j}, \\qquad \\frac{\\theta}{2} = -J_j"}</TexBlock>
               </Card>
             }
           />
@@ -391,9 +392,10 @@ export const circuitsLecture: Lecture = {
             right={
               <Card title="Toffoli + H" tone="violet">
                 <p className="mb-2 text-sm text-foreground/85">
-                  The Toffoli alone is universal for <em>classical</em> computation. Add just the Hadamard and you get
-                  full <em>quantum</em> universality — enough to do any single-qubit rotation. Mind-blowing, if
-                  impractical.
+                  The Toffoli alone is universal for <em>classical</em> computation. Add just the Hadamard and you get{" "}
+                  <em>computational</em> quantum universality: every matrix is real, so it can&apos;t produce arbitrary
+                  single-qubit rotations directly, but with one extra qubit to encode complex amplitudes it can simulate
+                  any quantum circuit. Mind-blowing, if impractical.
                 </p>
                 <TexBlock>{"\\text{Toffoli} + H"}</TexBlock>
               </Card>
@@ -404,6 +406,63 @@ export const circuitsLecture: Lecture = {
             resist noise and have errors corrected; a continuous rotation <Tex>{"R_x(\\theta)"}</Tex> can&apos;t easily
             be told apart from a slight over-rotation. So we hone <em>one</em> non-Clifford gate to perfection and use
             it to inject all the non-Cliffordness a computation needs.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "solovay-kitaev",
+      block: B2,
+      title: "Solovay–Kitaev",
+      subtitle: "A finite gate set approximates any gate cheaply",
+      content: (
+        <>
+          <Lead>
+            Clifford + <Tex>{"T"}</Tex> is a <em>finite</em> set, so it can only approximate a continuous rotation. The
+            question is the price.
+          </Lead>
+          <Formula>{"\\|U-\\tilde U\\|\\le\\varepsilon\\quad\\text{with}\\quad O\\!\\left(\\log^{c}(1/\\varepsilon)\\right)\\ \\text{gates},\\quad c\\approx 2\\text{–}4"}</Formula>
+          <Callout variant="physics">
+            The <Term>Solovay–Kitaev theorem</Term>: any single-qubit gate can be approximated to accuracy{" "}
+            <Tex>{"\\varepsilon"}</Tex> using a number of gates polylogarithmic in <Tex>{"1/\\varepsilon"}</Tex>, as long
+            as the gate set generates a dense subgroup and is closed under inverses. Swapping one universal set for
+            another therefore costs only a polylog overhead, so the choice of gate set doesn&apos;t change what is
+            efficiently computable.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "gottesman-knill",
+      block: B2,
+      title: "Gottesman–Knill",
+      subtitle: "Cliffords alone are easy to simulate classically",
+      content: (
+        <>
+          <Lead>
+            Why insist on a non-Clifford gate at all? Because without one there is no quantum advantage.
+          </Lead>
+          <TwoCol
+            left={
+              <Card title="The theorem" tone="cyan">
+                <p className="text-sm text-foreground/85">
+                  A circuit of Clifford gates acting on <Tex>{"|0\\cdots0\\rangle"}</Tex>, followed by Pauli measurements,
+                  can be simulated efficiently on a classical computer.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Why" tone="violet">
+                <p className="text-sm text-foreground/85">
+                  Track the state by the <Tex>{"n"}</Tex> Pauli operators that stabilise it. Each Clifford maps Paulis to
+                  Paulis, so an update costs <Tex>{"\\mathrm{poly}(n)"}</Tex> instead of <Tex>{"2^n"}</Tex> amplitudes.
+                </p>
+              </Card>
+            }
+          />
+          <Callout variant="idea">
+            Entanglement alone isn&apos;t enough: Clifford circuits make GHZ states and are still classically easy. The
+            non-Clifford gate is where the hardness comes in.
           </Callout>
         </>
       ),
@@ -540,11 +599,11 @@ export const circuitsLecture: Lecture = {
       content: (
         <>
           <Lead>
-            Back in Block II we needed multi-qubit Pauli-string rotations like <Tex>{"e^{i\\frac{\\theta}{2}Z\\otimes Z}"}</Tex>{" "}
+            Back in Block II we needed multi-qubit Pauli-string rotations like <Tex>{"e^{-i\\frac{\\theta}{2}Z\\otimes Z}"}</Tex>{" "}
             but only knew how to rotate one qubit at a time. Controlled gates are how you actually build them. The move:
             conjugate a single-qubit rotation by a pair of CNOTs.
           </Lead>
-          <Formula>{"CX\\,\\big(I\\otimes e^{i\\frac{\\theta}{2}Z}\\big)\\,CX = e^{i\\frac{\\theta}{2}\\,Z\\otimes Z}"}</Formula>
+          <Formula>{"CX\\,\\big(I\\otimes e^{-i\\frac{\\theta}{2}Z}\\big)\\,CX = e^{-i\\frac{\\theta}{2}\\,Z\\otimes Z}"}</Formula>
           <TwoCol
             left={
               <Card title="Why it works" tone="cyan">
@@ -561,7 +620,7 @@ export const circuitsLecture: Lecture = {
                 <p className="text-sm text-foreground/85">
                   Add Hadamards and <Tex>{"S"}</Tex> gates on the ends to turn those <Tex>{"Z"}</Tex>s into{" "}
                   <Tex>{"X"}</Tex>s or <Tex>{"Y"}</Tex>s, and CNOTs to spread across more qubits, and you can build{" "}
-                  <Tex>{"e^{i\\frac{\\theta}{2}P}"}</Tex> for any Pauli string <Tex>{"P"}</Tex> — exactly what the
+                  <Tex>{"e^{-i\\frac{\\theta}{2}P}"}</Tex> for any Pauli string <Tex>{"P"}</Tex> — exactly what the
                   universality argument assumed.
                 </p>
               </Card>
@@ -571,6 +630,26 @@ export const circuitsLecture: Lecture = {
             So controlled gates are not a side-topic — they are the bridge from &ldquo;I can rotate one qubit&rdquo; to
             &ldquo;I can apply any Pauli-string rotation,&rdquo; which is what made the gate set universal in the first
             place.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "deferred-measurement",
+      block: B3,
+      title: "Deferred measurement",
+      subtitle: "Classical control can always be replaced by quantum control",
+      content: (
+        <>
+          <Lead>
+            A mid-circuit measurement whose result classically controls a later gate can be replaced by a quantum
+            controlled gate, with the measurement moved to the end.
+          </Lead>
+          <Formula>{"\\text{measure } q,\\ \\text{then apply } U \\text{ if } 1\\quad\\equiv\\quad \\text{controlled-}U \\text{ from } q,\\ \\text{then measure } q"}</Formula>
+          <Callout variant="physics">
+            The <Term>principle of deferred measurement</Term> means we can analyse every circuit as one unitary followed
+            by a final measurement. Measuring <Tex>{"q"}</Tex> early or late gives the same outcome statistics, as long
+            as nothing else acts on <Tex>{"q"}</Tex> afterwards.
           </Callout>
         </>
       ),
@@ -632,10 +711,11 @@ export const circuitsLecture: Lecture = {
             left={
               <Card title="Boolean oracle" tone="cyan">
                 <p className="mb-2 text-sm text-foreground/85">
-                  Exactly what we saw: input register plus blanks, output written on the blanks. Because we can feed a{" "}
-                  <em>superposition</em> of inputs, we get a superposition of outputs — the source of interference.
+                  The output is XORed onto a target register. To be unitary it has to be defined on <em>every</em>{" "}
+                  target value <Tex>{"y"}</Tex>, not just on blanks; with <Tex>{"y=0"}</Tex> it writes{" "}
+                  <Tex>{"f(x)"}</Tex>. On a <em>superposition</em> of inputs we get a superposition of outputs.
                 </p>
-                <TexBlock>{"U_f^b \\sum_x c_x |x\\rangle\\otimes|0\\rangle^{\\otimes n_o} = \\sum_x c_x |x\\rangle\\otimes|f(x)\\rangle"}</TexBlock>
+                <TexBlock>{"U_f^b\\,|x\\rangle\\otimes|y\\rangle = |x\\rangle\\otimes|y\\oplus f(x)\\rangle"}</TexBlock>
               </Card>
             }
             right={
@@ -667,11 +747,12 @@ export const circuitsLecture: Lecture = {
           <TwoCol
             left={
               <Card title="A generalised CNOT" tone="cyan">
-                <p className="text-sm text-foreground/85">
-                  The oracle asks of the whole input register: is this an <Tex>{"x"}</Tex> with{" "}
-                  <Tex>{"f(x)=0"}</Tex> (do nothing) or <Tex>{"f(x)=1"}</Tex> (apply <Tex>{"X"}</Tex> to the target)?
-                  And <Tex>{"X|-\\rangle = -|-\\rangle"}</Tex>.
+                <p className="mb-2 text-sm text-foreground/85">
+                  Because the oracle XORs, <Tex>{"y\\mapsto y\\oplus f(x)"}</Tex> is <Tex>{"X^{f(x)}"}</Tex> on the target:
+                  do nothing if <Tex>{"f(x)=0"}</Tex>, apply <Tex>{"X"}</Tex> if <Tex>{"f(x)=1"}</Tex>. Expanding{" "}
+                  <Tex>{"|-\\rangle"}</Tex>:
                 </p>
+                <TexBlock>{"|x\\rangle\\tfrac{|f(x)\\rangle-|1\\oplus f(x)\\rangle}{\\sqrt2}=(-1)^{f(x)}|x\\rangle|-\\rangle"}</TexBlock>
               </Card>
             }
             right={
@@ -710,7 +791,9 @@ export const circuitsLecture: Lecture = {
               <Card title="Deleting isn't unitary" tone="rose">
                 <p className="mb-2 text-sm text-foreground/85">
                   Classically you&apos;d just delete it — keep <Tex>{"0"}</Tex> as <Tex>{"0"}</Tex>, turn{" "}
-                  <Tex>{"1"}</Tex> into <Tex>{"0"}</Tex>. That operation isn&apos;t Hermitian, so no unitary does it.
+                  <Tex>{"1"}</Tex> into <Tex>{"0"}</Tex>. That sends two orthogonal states to the same state, so it
+                  doesn&apos;t preserve inner products — <Tex>{"E^{\\dagger}E\\neq\\mathbb{1}"}</Tex> — and no unitary does
+                  it.
                 </p>
                 <TexBlock>{"|0\\rangle\\langle0| + |0\\rangle\\langle1|"}</TexBlock>
               </Card>

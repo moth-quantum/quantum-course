@@ -151,9 +151,10 @@ export const deformationLecture: Lecture = {
                 endpoints, so all stabilizers commute.
               </>,
               <>
-                <Tex>{"N"}</Tex> qubits give <Tex>{"N/2"}</Tex> plaquettes and <Tex>{"N/2"}</Tex> strings. One relation
-                among them on the torus, <Tex>{"\\prod_{b} W_p \\sim \\prod_{w} W_p \\sim \\prod_M S_{j,k}"}</Tex>, leaves two
-                logical qubits.
+                <Tex>{"N"}</Tex> qubits give <Tex>{"N/2"}</Tex> plaquettes and <Tex>{"N/2"}</Tex> strings. Two relations
+                among them on the torus, <Tex>{"\\prod_{b} W_p \\sim \\prod_M S_{j,k}"}</Tex> and{" "}
+                <Tex>{"\\prod_{w} W_p \\sim \\prod_M S_{j,k}"}</Tex>, leave <Tex>{"N-2"}</Tex> independent generators and
+                so two logical qubits.
               </>,
               <>
                 The &quot;even&quot; links (on no string, or on an even number) form loops that two-colour the plaquettes{" "}
@@ -305,7 +306,7 @@ export const deformationLecture: Lecture = {
                 vertices.
               </Lead>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                The star lattice replaces every other vertex of the honeycomb by a triangle. Triangles mean odd loops, so
+                The star lattice replaces every vertex of the honeycomb by a triangle. Triangles mean odd loops, so
                 the lattice is not bipartite, and the pairing of vertices can be rearranged freely. That freedom is what
                 lets us create and move <Term>Majorana modes</Term>.
               </p>
@@ -478,8 +479,9 @@ export const deformationLecture: Lecture = {
             <div className="space-y-4">
               <Card title="Example" tone="cyan">
                 <p className="text-sm text-muted-foreground">
-                  Two qubits stabilized by <Tex>{"Z_1 Z_2"}</Tex>. Measure <Tex>{"X_1 X_2"}</Tex>: it commutes, so nothing
-                  changes. Measure <Tex>{"X_1"}</Tex> instead: it anticommutes, so <Tex>{"Z_1 Z_2"}</Tex> is replaced by{" "}
+                  Two qubits stabilized by <Tex>{"Z_1 Z_2"}</Tex>. Measure <Tex>{"X_1 X_2"}</Tex>: it commutes, so the
+                  stabilizer survives, but <Tex>{"X_1X_2"}</Tex> is a logical operator, so the measurement projects the
+                  encoded qubit. Measure <Tex>{"X_1"}</Tex> instead: it anticommutes, so <Tex>{"Z_1 Z_2"}</Tex> is replaced by{" "}
                   <Tex>{"\\pm X_1"}</Tex>, and on <Tex>{"-1"}</Tex> we apply <Tex>{"Z_1 Z_2"}</Tex> to fix it.
                 </p>
               </Card>
@@ -513,7 +515,7 @@ export const deformationLecture: Lecture = {
                   </>,
                   <>
                     On <Tex>{"-1"}</Tex>, a fermion sits on the new pair and on the moved Majorana. Applying{" "}
-                    <Tex>{"K_{j,k}"}</Tex> removes both: the deformation fix from Block I.
+                    <Tex>{"K_{j,k}"}</Tex> removes both: the deformation fix from Block IV.
                   </>,
                 ]}
               />
