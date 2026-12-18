@@ -316,7 +316,7 @@ function Home({ lectures, onOpen }: { lectures: Lecture[]; onOpen: (i: number) =
           ))}
         </div>
 
-        <h2 className="mt-14 font-display text-2xl font-bold leading-tight md:text-3xl">Demos</h2>
+        <h2 className="mt-14 font-display text-2xl font-bold leading-tight md:text-3xl">Interactive Demos</h2>
 
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           {DEMOS.map((d) => (
@@ -333,13 +333,32 @@ function Home({ lectures, onOpen }: { lectures: Lecture[]; onOpen: (i: number) =
   )
 }
 
-const DEMOS = [
+type Demo = {
+  href: string
+  tag: string
+  accent: string
+  title: string
+  desc: string
+  external?: boolean
+  wip?: boolean
+}
+
+const DEMOS: Demo[] = [
+  {
+    href: "https://hello-qubits.vercel.app",
+    tag: "HQ",
+    accent: "var(--cyan)",
+    title: "Hello Qubits",
+    desc: "A hands-on introduction to qubits and quantum circuits, by Moth Quantum.",
+    external: true,
+  },
   {
     href: "/decodoku",
     tag: "DK",
     accent: "var(--rose)",
     title: "Decodoku",
     desc: "Play decoder: match up the defects left by errors without completing a logical error.",
+    wip: true,
   },
   {
     href: "/majorana",
@@ -347,13 +366,15 @@ const DEMOS = [
     accent: "var(--violet)",
     title: "Majorana lattice",
     desc: "Create, teleport, braid and fuse Majorana modes in a matching code, one link measurement at a time.",
+    wip: true,
   },
 ]
 
-function DemoCard({ href, tag, accent, title, desc }: (typeof DEMOS)[number]) {
+function DemoCard({ href, tag, accent, title, desc, external, wip }: Demo) {
   return (
     <a
       href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className="group flex flex-col rounded-2xl border border-border bg-card/60 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[color:var(--accent)] hover:shadow-[0_20px_60px_-30px_var(--accent)]"
     >
       <div className="flex items-center justify-between">
@@ -364,9 +385,12 @@ function DemoCard({ href, tag, accent, title, desc }: (typeof DEMOS)[number]) {
           {tag}
         </span>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-            WIP
-          </span>
+          {wip && (
+            <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              WIP
+            </span>
+          )}
+          {external && <span className="sr-only">(opens in a new tab)</span>}
           <svg
             viewBox="0 0 24 24"
             className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
