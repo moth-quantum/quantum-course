@@ -274,6 +274,10 @@ function Home({ lectures, onOpen }: { lectures: Lecture[]; onOpen: (i: number) =
         <p className="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
           Interactive lectures accompanying a course on quantum computing at the University of Basel by Moth Quantum
         </p>
+        <p className="mt-3 text-sm leading-relaxed text-foreground">
+          <span className="text-muted-foreground">Lecturers: </span>
+          James Wootton, Pierre Fromholz and Daniel Bultrini
+        </p>
 
         <h2 className="mt-12 font-display text-2xl font-bold leading-tight md:text-3xl">From qubits to linear algebra</h2>
 
