@@ -26,6 +26,6 @@ export type Lecture = {
   /** Marks the lecture as a work in progress; surfaces a "WIP" badge. */
   wip?: boolean
   /** Which section of the home page the lecture belongs to. */
-  group?: "core" | "qec" | "vision"
+  group?: "core" | "algs" | "qec" | "vision"
   slides: Slide[]
 }

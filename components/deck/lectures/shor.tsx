@@ -10,6 +10,7 @@ const B9 = "Block 9 · Phase to integer"
 export const shorLecture: Lecture = {
   id: "shor",
   tag: "SH",
+  group: "algs",
   title: "Period Finding & Shor’s Algorithm",
   subtitle: "Factoring reduces to order finding; order finding is phase estimation; continued fractions finish it.",
   accent: "var(--rose)",

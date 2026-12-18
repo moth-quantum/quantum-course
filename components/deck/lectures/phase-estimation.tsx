@@ -10,6 +10,7 @@ const B6 = "Block 6 · What it is for"
 export const phaseEstimationLecture: Lecture = {
   id: "qpe",
   tag: "PE",
+  group: "algs",
   title: "Phase Estimation",
   subtitle: "Phase kickback plus an inverse QFT: reading eigenvalues to n bits, and what that buys.",
   accent: "var(--emerald)",

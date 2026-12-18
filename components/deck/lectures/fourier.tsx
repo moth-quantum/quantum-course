@@ -10,6 +10,7 @@ const B3 = "Block 3 · The quantum Fourier transform"
 export const fourierLecture: Lecture = {
   id: "qft",
   tag: "FT",
+  group: "algs",
   title: "The Fourier Transform",
   subtitle: "Query complexity, Deutsch–Jozsa to Simon, the DFT, and the O(n²) quantum Fourier transform.",
   accent: "var(--violet)",
