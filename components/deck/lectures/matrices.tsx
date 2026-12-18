@@ -130,6 +130,50 @@ export const matricesLecture: Lecture = {
       ),
     },
     {
+      id: "pauli-strings",
+      block: B1,
+      title: "One rule, and Pauli strings",
+      subtitle: "Label them σ₀…σ₃ and everything follows from one relation",
+      content: (
+        <>
+          <Lead>
+            Write the Paulis as <Tex>{"\\sigma_0=I,\\ \\sigma_1=X,\\ \\sigma_2=Y,\\ \\sigma_3=Z"}</Tex>. The labels
+            don&apos;t matter, as long as you are consistent — the rule doesn&apos;t care.
+          </Lead>
+          <Formula>{"\\sigma_j\\sigma_k=-\\sigma_k\\sigma_j\\quad(j\\neq k,\\ j,k\\geq1),\\qquad XY=iZ,\\qquad XYZ=i\\,I"}</Formula>
+          <TwoCol
+            left={
+              <Card title="Pauli strings" tone="amber">
+                <p className="mb-2 text-sm text-foreground/85">
+                  On many qubits, a tensor product of Paulis is written as a word, one letter per qubit:
+                </p>
+                <TexBlock>{"IIZZI = I\\otimes I\\otimes Z\\otimes Z\\otimes I"}</TexBlock>
+                <p className="mt-2 text-sm text-foreground/85">
+                  Its <Term>weight</Term> is the number of non-identity letters: <Tex>{"XIZIY"}</Tex> has weight 3.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Commute or anticommute" tone="cyan">
+                <p className="text-sm text-foreground/85">
+                  Any two Pauli strings either commute or anticommute — nothing in between. Compare them letter by
+                  letter: each position where the letters are different non-identity Paulis gives a minus sign. An even
+                  count means they commute.
+                </p>
+                <TexBlock>{"(XX)(ZZ)=(XZ)\\otimes(XZ)=(-ZX)\\otimes(-ZX)=(ZZ)(XX)"}</TexBlock>
+                <p className="mt-2 text-sm text-muted-foreground">Two minus signs: <Tex>{"XX"}</Tex> and <Tex>{"ZZ"}</Tex> commute.</p>
+              </Card>
+            }
+          />
+          <Callout variant="warn">
+            Which letter is qubit 0 is a convention, and papers differ (little- vs big-endian). Here qubit 0 is the
+            leftmost letter. When implementing a circuit from a paper, check the convention first — a mismatch shows
+            up as every bit string flipped.
+          </Callout>
+        </>
+      ),
+    },
+    {
       id: "outer",
       block: B2,
       title: "Any matrix as outer products",
@@ -510,6 +554,81 @@ export const matricesLecture: Lecture = {
       ),
     },
     {
+      id: "not-product",
+      block: B4,
+      title: "Why the Bell state isn't a product",
+      subtitle: "Try to factor it, and the coefficients contradict each other",
+      content: (
+        <>
+          <Lead>
+            Take two arbitrary single-qubit states and multiply them out:
+          </Lead>
+          <Formula>{"(\\alpha_1|0\\rangle+\\beta_1|1\\rangle)\\otimes(\\alpha_2|0\\rangle+\\beta_2|1\\rangle)=\\alpha_1\\alpha_2|00\\rangle+\\alpha_1\\beta_2|01\\rangle+\\beta_1\\alpha_2|10\\rangle+\\beta_1\\beta_2|11\\rangle"}</Formula>
+          <TwoCol
+            left={
+              <Card title="What the Bell state needs" tone="violet">
+                <TexBlock>{"\\alpha_1\\alpha_2=\\beta_1\\beta_2=\\tfrac{1}{\\sqrt2},\\qquad \\alpha_1\\beta_2=\\beta_1\\alpha_2=0"}</TexBlock>
+              </Card>
+            }
+            right={
+              <Card title="The contradiction" tone="rose">
+                <p className="text-sm text-foreground/85">
+                  <Tex>{"\\alpha_1\\beta_2=0"}</Tex> forces <Tex>{"\\alpha_1=0"}</Tex> or <Tex>{"\\beta_2=0"}</Tex>. The
+                  first kills <Tex>{"\\alpha_1\\alpha_2"}</Tex>, the second kills <Tex>{"\\beta_1\\beta_2"}</Tex>. No
+                  choice works.
+                </p>
+              </Card>
+            }
+          />
+          <Callout variant="idea">
+            A state that cannot be written as a tensor product is <Term>entangled</Term>. Bell tests (Nobel Prize 2022:
+            Aspect, Clauser, Zeilinger) show its correlations can&apos;t be explained by values fixed in advance. But
+            entanglement alone isn&apos;t a quantum advantage: Clifford circuits make Bell and GHZ states and are still
+            classically simulable.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "ghz-two-ways",
+      block: B4,
+      title: "GHZ two ways — an identity or not?",
+      subtitle: "Two circuits can agree on one input and still be different gates",
+      content: (
+        <>
+          <Lead>
+            Two ways to build a four-qubit GHZ state after <Tex>{"H_0"}</Tex>: a <Term>chain</Term>{" "}
+            <Tex>{"C_x^{0,1}C_x^{1,2}C_x^{2,3}"}</Tex>, or a <Term>fan</Term> <Tex>{"C_x^{0,1}C_x^{0,2}C_x^{0,3}"}</Tex>.
+            On <Tex>{"|0000\\rangle"}</Tex> both give <Tex>{"\\tfrac{1}{\\sqrt2}(|0000\\rangle+|1111\\rangle)"}</Tex>.
+          </Lead>
+          <p className="max-w-3xl text-muted-foreground">
+            Now feed in <Tex>{"|0100\\rangle"}</Tex> and push the state through gate by gate (normalisation dropped):
+          </p>
+          <TwoCol
+            left={
+              <Card title="Chain" tone="amber">
+                <TexBlock>{"|0100\\rangle+|1100\\rangle\\xrightarrow{C^{0,1}}|0100\\rangle+|1000\\rangle"}</TexBlock>
+                <div className="mt-2" />
+                <TexBlock>{"\\xrightarrow{C^{1,2}}|0110\\rangle+|1000\\rangle\\xrightarrow{C^{2,3}}|0111\\rangle+|1000\\rangle"}</TexBlock>
+              </Card>
+            }
+            right={
+              <Card title="Fan" tone="cyan">
+                <TexBlock>{"|0100\\rangle+|1100\\rangle\\xrightarrow{C^{0,1}}|0100\\rangle+|1000\\rangle"}</TexBlock>
+                <div className="mt-2" />
+                <TexBlock>{"\\xrightarrow{C^{0,2}}|0100\\rangle+|1010\\rangle\\xrightarrow{C^{0,3}}|0100\\rangle+|1011\\rangle"}</TexBlock>
+              </Card>
+            }
+          />
+          <Callout variant="warn">
+            A <Term>circuit identity</Term> means the same matrix — the same action on <em>every</em> input. Agreeing on
+            one state is not enough. Every circuit is a map on all bit strings at once; two maps can share one entry and
+            differ everywhere else.
+          </Callout>
+        </>
+      ),
+    },
+    {
       id: "clifford",
       block: B4,
       title: "Cliffords",
@@ -542,6 +661,45 @@ export const matricesLecture: Lecture = {
           <Callout variant="idea">
             Cliffords transform Paulis into each other. A lone Pauli is cheap and boring — but as we&apos;re about to
             see, moving them around is exactly what lets us build big gates.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "pauli-propagation",
+      block: B4,
+      title: "Pushing Paulis through a CNOT",
+      subtitle: "X fans out from the control; Z fans in from the target",
+      content: (
+        <>
+          <Lead>
+            Since <Tex>{"C_x^{0,1}|x\\rangle|y\\rangle=|x\\rangle|x\\oplus y\\rangle"}</Tex>, a Pauli placed before the
+            CNOT can be moved after it — as long as you replace it with its conjugate.
+          </Lead>
+          <TwoCol
+            left={
+              <Card title="X fans out" tone="amber">
+                <TexBlock>{"C_x^{0,1}\\,(X\\otimes I)=(X\\otimes X)\\,C_x^{0,1}"}</TexBlock>
+                <p className="mt-2 text-sm text-foreground/85">
+                  Flipping the control before the CNOT also flips the target afterwards. An <Tex>{"X"}</Tex> on the
+                  target passes straight through.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Z fans in" tone="violet">
+                <TexBlock>{"C_x^{0,1}\\,(I\\otimes Z)=(Z\\otimes Z)\\,C_x^{0,1}"}</TexBlock>
+                <p className="mt-2 text-sm text-foreground/85">
+                  Phases run the other way: a <Tex>{"Z"}</Tex> on the target picks up a <Tex>{"Z"}</Tex> on the control.
+                  A <Tex>{"Z"}</Tex> on the control passes straight through.
+                </p>
+              </Card>
+            }
+          />
+          <Callout variant="note">
+            Each is one line of matrix algebra to check. These rewrite rules are what the <Term>ZX-calculus</Term> turns
+            into a diagrammatic language. They work because the CNOT is a Clifford: it maps Paulis to Paulis. A general
+            unitary does not.
           </Callout>
         </>
       ),
