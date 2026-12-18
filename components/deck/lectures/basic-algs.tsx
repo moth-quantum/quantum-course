@@ -6,19 +6,22 @@ import { Lead, Formula, Bullets, TwoCol, Card, Callout, Term, Tex, TexBlock } fr
 const B1 = "Block 1 · Asking an oracle"
 const B2 = "Block 2 · Deutsch–Jozsa"
 const B3 = "Block 3 · Bernstein–Vazirani"
+const B4 = "Block 4 · Simon"
 
 export const basicAlgsLecture: Lecture = {
   id: "ba",
   tag: "BA",
   group: "algs",
   title: "Basic Algorithms",
-  subtitle: "Query complexity, phase oracles, and the first two quantum speed-ups: Deutsch–Jozsa and Bernstein–Vazirani.",
+  subtitle:
+    "Query complexity, phase oracles, and the first quantum speed-ups: Deutsch–Jozsa, Bernstein–Vazirani and Simon.",
   accent: "var(--amber)",
   wip: true,
   blocks: [
     "The query model, and why every algorithm starts with a Hadamard layer",
     "Deutsch–Jozsa: constant or balanced in a single query",
     "Bernstein–Vazirani: reading a hidden string out of the phases",
+    "Simon: a hidden period, and the first exponential separation",
   ],
   slides: [
     {
@@ -84,10 +87,12 @@ export const basicAlgsLecture: Lecture = {
               </Card>
             }
           />
-          <Formula>{"U_f^b\\,|x\\rangle\\otimes|-\\rangle=(-1)^{f(x)}\\,|x\\rangle\\otimes|-\\rangle"}</Formula>
+          <Formula>{"U_f^b\\,|x\\rangle|-\\rangle=\\tfrac{1}{\\sqrt2}\\big(|x\\rangle|f(x)\\rangle-|x\\rangle|1\\oplus f(x)\\rangle\\big)=(-1)^{f(x)}\\,|x\\rangle|-\\rangle"}</Formula>
           <Lead>
-            With the target in <Tex>{"|-\\rangle"}</Tex>, phase kickback turns the Boolean oracle into the phase oracle. From
-            here on, <Tex>{"U_f"}</Tex> means <Tex>{"U_f^p"}</Tex>, and one use of it counts as one query.
+            If <Tex>{"f(x)=0"}</Tex> the bracket is <Tex>{"|-\\rangle"}</Tex>; if <Tex>{"f(x)=1"}</Tex> it is{" "}
+            <Tex>{"-|-\\rangle"}</Tex>. The target stays a separable <Tex>{"|-\\rangle"}</Tex> and can be forgotten. One
+            Boolean query gives one phase query, so the two models cost the same. From here on, <Tex>{"U_f"}</Tex> means{" "}
+            <Tex>{"U_f^p"}</Tex>, and one use of it counts as one query.
           </Lead>
         </>
       ),
@@ -115,9 +120,45 @@ export const basicAlgsLecture: Lecture = {
               </>,
             ]}
           />
-          <Callout variant="idea" label="The identity to remember">
-            <TexBlock>{"H^{\\otimes n}|z\\rangle=\\frac{1}{2^{n/2}}\\sum_x(-1)^{z\\cdot x}|x\\rangle,\\qquad z\\cdot x=\\textstyle\\sum_j z_jx_j\\bmod 2"}</TexBlock>
-          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "ba-hadamard",
+      block: B1,
+      title: "Hadamards on a bit string",
+      subtitle: "The layer every algorithm in this lecture begins and ends with",
+      content: (
+        <>
+          <Formula>{"H^{\\otimes n}|s\\rangle=\\frac{1}{2^{n/2}}\\sum_{x\\in\\{0,1\\}^n}(-1)^{s\\cdot x}|x\\rangle,\\qquad s\\cdot x=\\sum_j s_jx_j \\bmod 2"}</Formula>
+          <TwoCol
+            left={
+              <Card title="Proof" tone="amber">
+                <p className="text-sm leading-relaxed">
+                  <Tex>{"|s\\rangle"}</Tex> and <Tex>{"H^{\\otimes n}"}</Tex> are both separable, so act qubit by qubit:
+                </p>
+                <TexBlock>{"H|s_j\\rangle=\\tfrac{1}{\\sqrt2}\\big(|0\\rangle+(-1)^{s_j}|1\\rangle\\big)=\\tfrac{1}{\\sqrt2}\\sum_{x_j=0}^{1}(-1)^{s_jx_j}|x_j\\rangle"}</TexBlock>
+                <p className="mt-2 text-sm leading-relaxed">
+                  Take the tensor product over <Tex>{"j"}</Tex>; the signs multiply into <Tex>{"(-1)^{s\\cdot x}"}</Tex>.
+                </p>
+              </Card>
+            }
+            right={
+              <>
+                <Lead className="text-base">
+                  A superposition of every bit string, with signs, and still a product state. The signs turn{" "}
+                  <Tex>{"\\oplus"}</Tex> into multiplication:{" "}
+                  <Tex>{"(-1)^{s\\cdot(x\\oplus y)}=(-1)^{s\\cdot x}(-1)^{s\\cdot y}"}</Tex>.
+                </Lead>
+                <div className="h-3" />
+                <Callout variant="idea">
+                  <Tex>{"H^{\\otimes n}"}</Tex> is a Fourier transform: the one over the group{" "}
+                  <Tex>{"(\\mathbb Z_2)^n"}</Tex>, and a very cheap one, with depth 1. The Fourier Transform lecture builds
+                  the transform over <Tex>{"\\mathbb Z_N"}</Tex>.
+                </Callout>
+              </>
+            }
+          />
         </>
       ),
     },
@@ -282,6 +323,10 @@ export const basicAlgsLecture: Lecture = {
               <>
                 The quantum answer is exact, with no error at all. That is the property the classical side has to give up.
               </>,
+              <>
+                But a real quantum computer has noise, so the fair comparison is noisy against error-tolerant, and the gap
+                mostly disappears. The cost of building <Tex>{"U_f"}</Tex> is also hidden in the word &ldquo;query&rdquo;.
+              </>,
             ]}
           />
           <Callout variant="idea" label="Why it still matters">
@@ -341,9 +386,15 @@ export const basicAlgsLecture: Lecture = {
             After one query the register holds exactly <Tex>{"H^{\\otimes n}|s\\rangle"}</Tex>. Hadamard is its own
             inverse, so:
           </Lead>
-          <Formula>{"H^{\\otimes n}U_fH^{\\otimes n}|0\\rangle^{\\otimes n}=|s\\rangle"}</Formula>
+          <Formula>{"H^{\\otimes n}U_fH^{\\otimes n}|0\\rangle^{\\otimes n}=\\frac{1}{2^n}\\sum_z\\Big(\\sum_x(-1)^{(z\\oplus s)\\cdot x}\\Big)|z\\rangle=|s\\rangle"}</Formula>
+          <Lead>
+            Seen term by term: for <Tex>{"z\\neq s"}</Tex>, half the <Tex>{"x"}</Tex> give <Tex>{"+1"}</Tex> and half give{" "}
+            <Tex>{"-1"}</Tex>, so every other amplitude cancels. One query, and the measurement returns <Tex>{"s"}</Tex>{" "}
+            every time.
+          </Lead>
           <Callout variant="idea" label="The template">
-            The secret was stored in the <Term>Fourier domain</Term> of <Tex>{"f"}</Tex>. The final Hadamard layer is the
+            The oracle wrote the whole <Term>lookup table</Term> of <Tex>{"f"}</Tex> into signs, but the secret is a global
+            property, stored in the <Term>Fourier domain</Term> of <Tex>{"f"}</Tex>. The final Hadamard layer is the
             transform that brings it back. Replace <Tex>{"H^{\\otimes n}"}</Tex> by the quantum Fourier transform and you
             are on the road to Shor.
           </Callout>
@@ -386,10 +437,138 @@ export const basicAlgsLecture: Lecture = {
       ),
     },
     {
+      id: "simon-problem",
+      block: B4,
+      title: "Simon’s problem",
+      subtitle: "Finding a period over (ℤ₂)ⁿ",
+      content: (
+        <TwoCol
+          ratio="1.1fr 1fr"
+          left={
+            <>
+              <Lead>
+                Now <Tex>{"f:\\{0,1\\}^n\\to\\{0,1\\}^m"}</Tex>, with the promise that for some{" "}
+                <Tex>{"c\\in\\{0,1\\}^n"}</Tex>
+              </Lead>
+              <Formula>{"f(x)=f(y)\\iff y=x\\ \\text{or}\\ y=x\\oplus c"}</Formula>
+              <Lead>
+                Find <Tex>{"c"}</Tex>.
+              </Lead>
+            </>
+          }
+          right={
+            <Bullets
+              items={[
+                <>
+                  If <Tex>{"c=0\\cdots0"}</Tex>, <Tex>{"f"}</Tex> is one-to-one. Otherwise it is two-to-one onto{" "}
+                  <Tex>{"2^{n-1}"}</Tex> values, so <Tex>{"m\\ge n-1"}</Tex>, and <Tex>{"c"}</Tex> is unique.
+                </>,
+                <>
+                  <Tex>{"c"}</Tex> is a period: <Tex>{"f(x\\oplus c)=f(x)"}</Tex>. A <Tex>{"(\\mathbb Z_2)^n"}</Tex> period
+                  calls for a <Tex>{"(\\mathbb Z_2)^n"}</Tex> Fourier transform, and we have one.
+                </>,
+                <>
+                  Classically this is collision hunting: by the birthday argument, <Tex>{"\\Omega(2^{n/2})"}</Tex> queries.
+                </>,
+              ]}
+            />
+          }
+        />
+      ),
+    },
+    {
+      id: "simon",
+      block: B4,
+      title: "Simon’s algorithm",
+      subtitle: "The first exponential separation",
+      content: (
+        <TwoCol
+          ratio="1.1fr 1fr"
+          left={
+            <>
+              <Lead className="text-base">
+                Start in <Tex>{"|0\\rangle^{\\otimes n}|0\\rangle^{\\otimes m}"}</Tex>, apply <Tex>{"H^{\\otimes n}"}</Tex> to
+                the first register, the Boolean oracle, <Tex>{"H^{\\otimes n}"}</Tex> again, and measure the first
+                register.
+              </Lead>
+              <Formula>{"|\\psi_2\\rangle=\\frac{1}{2^{n/2}}\\sum_x|x\\rangle|f(x)\\rangle"}</Formula>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Fix one output value <Tex>{"f(x_0)"}</Tex>: the first register is{" "}
+                <Tex>{"\\tfrac{1}{\\sqrt2}(|x_0\\rangle+|x_0\\oplus c\\rangle)"}</Tex>. So <Tex>{"c"}</Tex> is already in{" "}
+                <Tex>{"\\psi_2"}</Tex>, but measuring returns <Tex>{"x_0"}</Tex> or <Tex>{"x_0\\oplus c"}</Tex> for an unknown,
+                random <Tex>{"x_0"}</Tex>. Not exploitable as is.
+              </p>
+              <Formula>{"\\xrightarrow{H^{\\otimes n}}\\ \\frac{1}{\\sqrt{2^{n+1}}}\\sum_y(-1)^{x_0\\cdot y}\\big[1+(-1)^{c\\cdot y}\\big]|y\\rangle"}</Formula>
+            </>
+          }
+          right={
+            <>
+              <Bullets
+                items={[
+                  <>
+                    The unknown offset <Tex>{"x_0"}</Tex> is demoted to an invisible sign.
+                  </>,
+                  <>
+                    The bracket is 2 if <Tex>{"c\\cdot y=0"}</Tex> and 0 otherwise: each run returns a random{" "}
+                    <Tex>{"y"}</Tex> with <Tex>{"c\\cdot y=0\\bmod 2"}</Tex>, one linear equation.
+                  </>,
+                  <>
+                    Collect <Tex>{"n-1"}</Tex> linearly independent <Tex>{"y"}</Tex> (<Tex>{"O(n)"}</Tex> runs) and solve by
+                    Gaussian elimination mod 2, <Tex>{"O(n^3)"}</Tex>. The solutions are <Tex>{"0"}</Tex> and one non-zero{" "}
+                    <Tex>{"c"}</Tex>.
+                  </>,
+                  <>
+                    One last check, <Tex>{"f(0)=f(c)"}</Tex>?, tells which. If not, <Tex>{"f"}</Tex> is one-to-one and{" "}
+                    <Tex>{"c=0"}</Tex>.
+                  </>,
+                ]}
+              />
+              <Callout variant="idea" label="Total">
+                <Tex>{"O(n)"}</Tex> queries and <Tex>{"O(n^3)"}</Tex> classical work, against{" "}
+                <Tex>{"\\Omega(2^{n/2})"}</Tex> classical queries.
+              </Callout>
+            </>
+          }
+        />
+      ),
+    },
+    {
+      id: "ba-template",
+      block: B4,
+      title: "The moral",
+      subtitle: "Speed-ups come from hidden global structure, not doing many things at once",
+      content: (
+        <>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Prepare & query" tone="amber">
+              Uniform superposition, then one query: the oracle writes the whole lookup table of <Tex>{"f"}</Tex> into the
+              state.
+            </Card>
+            <Card title="The obstruction" tone="rose">
+              Many tables share the same global property (a period, a hidden string). The particular table, here an
+              unknown offset, makes a direct measurement useless.
+            </Card>
+            <Card title="Fourier transform" tone="cyan">
+              Turns the particulars into phases no measurement can see; the global property becomes visible in the
+              support. Here the right transform was <Tex>{"(\\mathbb Z_2)^n"}</Tex>, just Hadamards.
+            </Card>
+            <Card title="Measure & post-process" tone="emerald">
+              One random constraint per run; repeat as needed and finish with classical algebra.
+            </Card>
+          </div>
+          <Callout variant="note" label="Looking ahead">
+            Not &ldquo;quantum parallelism&rdquo;: we never evaluated <Tex>{"f"}</Tex> everywhere and read the results. Shor is
+            these four steps with <Tex>{"(\\mathbb Z_2)^n\\to\\mathbb Z_N"}</Tex>, <Tex>{"\\oplus c\\to+r"}</Tex>, and Gaussian
+            elimination <Tex>{"\\to"}</Tex> continued fractions.
+          </Callout>
+        </>
+      ),
+    },
+    {
       id: "ba-summary",
-      block: B3,
+      block: B4,
       title: "What we have, and what is next",
-      subtitle: "Two problems, one pattern",
+      subtitle: "Three problems, one pattern",
       content: (
         <>
           <div className="overflow-x-auto">
@@ -407,10 +586,15 @@ export const basicAlgsLecture: Lecture = {
                   <td className="py-2 pr-4"><Tex>{"2^{n-1}+1"}</Tex> (exact)</td>
                   <td className="py-2"><Tex>{"1"}</Tex></td>
                 </tr>
-                <tr>
+                <tr className="border-b border-border">
                   <td className="py-2 pr-4">Bernstein–Vazirani</td>
                   <td className="py-2 pr-4"><Tex>{"n"}</Tex></td>
                   <td className="py-2"><Tex>{"1"}</Tex></td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4">Simon</td>
+                  <td className="py-2 pr-4"><Tex>{"\\Omega(2^{n/2})"}</Tex></td>
+                  <td className="py-2"><Tex>{"O(n)"}</Tex></td>
                 </tr>
               </tbody>
             </table>
