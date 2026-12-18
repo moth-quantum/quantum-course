@@ -351,6 +351,7 @@ const DEMOS: Demo[] = [
     title: "Hello Qubits",
     desc: "A hands-on introduction to qubits and quantum circuits, by Moth Quantum.",
     external: true,
+    wip: true,
   },
   {
     href: "/decodoku",
