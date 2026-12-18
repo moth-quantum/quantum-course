@@ -9,6 +9,9 @@ import { surfaceLecture } from "./surface"
 import { stabilizerLecture } from "./stabilizer"
 import { deformationLecture } from "./deformation"
 import { landscapeLecture } from "./landscape"
+import { fourierLecture } from "./fourier"
+import { phaseEstimationLecture } from "./phase-estimation"
+import { shorLecture } from "./shor"
 
 export const LECTURES: Lecture[] = [
   qubitLecture,
@@ -16,6 +19,9 @@ export const LECTURES: Lecture[] = [
   linalg2Lecture,
   matricesLecture,
   circuitsLecture,
+  fourierLecture,
+  phaseEstimationLecture,
+  shorLecture,
   repetitionLecture,
   surfaceLecture,
   stabilizerLecture,
