@@ -10,9 +10,10 @@ import { TraceLab } from "@/components/lecture/trace-lab"
 import { TensorLab } from "@/components/lecture/tensor-lab"
 import { RegisterLab } from "@/components/lecture/register-lab"
 
-const B1 = "Block I · Special operators"
-const B2 = "Block II · Functions & trace"
-const B3 = "Block III · Many qubits"
+const B0 = "Block I · Diagonal form & completeness"
+const B1 = "Block II · Special operators"
+const B2 = "Block III · Functions & trace"
+const B3 = "Block IV · Many qubits"
 
 export const linalg2Lecture: Lecture = {
   id: "la2",
@@ -22,11 +23,184 @@ export const linalg2Lecture: Lecture = {
   accent: "var(--emerald)",
   wip: true,
   blocks: [
+    "Diagonal representation, completeness & Cauchy–Schwarz",
     "Hermitian, unitary & the spectral theorem",
     "Functions of operators, evolution & the trace",
     "Tensor products, entanglement & registers",
   ],
   slides: [
+    {
+      id: "diagonal",
+      block: B0,
+      title: "The diagonal representation",
+      subtitle: "A list of eigenvalues on an orthonormal basis",
+      content: (
+        <>
+          <Lead>
+            Diagonalising is arguably the most important move in linear algebra. The values that end up on the
+            diagonal, the <Term>eigenvalues</Term>, are usually the physically meaningful ones: energies and other
+            properties of a system. For an orthonormal eigenbasis <Tex>{"\\{|v_i\\rangle\\}"}</Tex>,
+          </Lead>
+          <Formula>{"O=\\sum_i \\lambda_i\\,|v_i\\rangle\\langle v_i|"}</Formula>
+          <TwoCol
+            left={
+              <Card title="Applying O is cheap" tone="emerald">
+                <p className="text-sm leading-relaxed text-foreground/85">
+                  Instead of a full matrix–vector product,{" "}
+                  <Tex>{"O|\\psi\\rangle=\\sum_i \\lambda_i\\,\\langle v_i|\\psi\\rangle\\,|v_i\\rangle"}</Tex>. Each
+                  overlap <Tex>{"\\langle v_i|\\psi\\rangle"}</Tex> is just a scalar, and if structure tells you some
+                  terms vanish, you never compute them.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Functions act on the λ" tone="cyan">
+                <p className="text-sm leading-relaxed text-foreground/85">
+                  Logs, exponentials and powers of a matrix become functions of the coefficients in the same basis:{" "}
+                  <Tex>{"\\log O=\\sum_i \\log\\lambda_i\\,|v_i\\rangle\\langle v_i|"}</Tex>. We return to this in
+                  Block III.
+                </p>
+              </Card>
+            }
+          />
+          <Callout variant="note" label="Notation">
+            <Tex>{"O^2"}</Tex> can mean <Tex>{"O"}</Tex> applied twice or, in some texts, the eigenvalues squared
+            element-wise. For a diagonal representation the two agree, but authors usually say which they mean.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "x-eigenbasis",
+      block: B0,
+      title: "Example: diagonalising X",
+      subtitle: "The plus and minus states are its eigenvectors",
+      content: (
+        <>
+          <Lead>
+            The four <Term>Pauli matrices</Term> are the basic single-qubit operations. <Tex>{"X"}</Tex> is the
+            quantum NOT gate; written in the qubit basis:
+          </Lead>
+          <Formula>{"I=\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix},\\; X=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix},\\; Y=\\begin{pmatrix}0&-i\\\\ i&0\\end{pmatrix},\\; Z=\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}"}</Formula>
+          <TwoCol
+            left={
+              <Card title="X on |+⟩" tone="emerald">
+                <p className="text-sm leading-relaxed text-foreground/85">
+                  <Tex>{"X\\tfrac1{\\sqrt2}(|0\\rangle+|1\\rangle)=\\tfrac1{\\sqrt2}(|1\\rangle+|0\\rangle)"}</Tex>. The
+                  terms swap places, but a sum doesn&apos;t care, so <Tex>{"X|+\\rangle=+|+\\rangle"}</Tex>.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="X on |−⟩" tone="cyan">
+                <p className="text-sm leading-relaxed text-foreground/85">
+                  The same swap, but the minus sign between the terms now flips the overall sign:{" "}
+                  <Tex>{"X|-\\rangle=-|-\\rangle"}</Tex>. That is where the eigenvalue <Tex>{"-1"}</Tex> comes from.
+                </p>
+              </Card>
+            }
+          />
+          <Formula>{"X=(+1)\\,|+\\rangle\\langle+|+(-1)\\,|-\\rangle\\langle-|"}</Formula>
+          <Callout variant="idea">
+            That is the whole recipe: find the eigenvectors, read off the eigenvalues (not always <Tex>{"\\pm1"}</Tex>),
+            and write out the sum. Checking <Tex>{"X|-\\rangle"}</Tex> by hand is on the exercise sheet.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "completeness",
+      block: B0,
+      title: "The completeness relation",
+      subtitle: "Every orthonormal basis resolves the identity",
+      content: (
+        <>
+          <Lead>
+            Drop the coefficients from a diagonal representation. Each <Tex>{"|v_i\\rangle\\langle v_i|"}</Tex> is a
+            matrix with a single 1 on the diagonal, so summing over the whole basis gives the{" "}
+            <Term>identity</Term>:
+          </Lead>
+          <Formula>{"\\sum_i |v_i\\rangle\\langle v_i|=I"}</Formula>
+          <TwoCol
+            left={
+              <Card title="Proof on a basis vector" tone="emerald">
+                <p className="text-sm leading-relaxed text-foreground/85">
+                  <Tex>{"\\sum_i |v_i\\rangle\\langle v_i|v_j\\rangle=\\sum_i \\delta_{ij}|v_i\\rangle=|v_j\\rangle"}</Tex>.
+                  Any other vector is a linear combination of basis vectors, so by linearity it holds for every
+                  vector.
+                </p>
+              </Card>
+            }
+            right={
+              <Card title="Put the λ back" tone="cyan">
+                <p className="text-sm leading-relaxed text-foreground/85">
+                  <Tex>{"(\\lambda_0|0\\rangle\\langle0|+\\lambda_1|1\\rangle\\langle1|)(a|0\\rangle+b|1\\rangle)=\\lambda_0 a|0\\rangle+\\lambda_1 b|1\\rangle"}</Tex>.
+                  A general operator keeps, rescales or kills each component: it stretches and rotates.
+                </p>
+              </Card>
+            }
+          />
+          <CompletenessLab />
+        </>
+      ),
+    },
+    {
+      id: "change-of-basis",
+      block: B0,
+      title: "Inserting the identity",
+      subtitle: "Change of basis for states and operators",
+      content: (
+        <>
+          <Lead>
+            Any state is secretly multiplied by as many identities as you like, and each can be written in{" "}
+            <em>any</em> orthonormal basis of the right dimension. Inserting one re-expresses <Tex>{"|\\psi\\rangle"}</Tex>{" "}
+            in that basis:
+          </Lead>
+          <Formula>{"|\\psi\\rangle=\\sum_i |v_i\\rangle\\langle v_i|\\psi\\rangle=\\sum_i \\psi_i\\,|v_i\\rangle"}</Formula>
+          <p className="max-w-3xl text-muted-foreground">
+            Sandwich an operator between two identities and it changes basis too. Each{" "}
+            <Tex>{"\\langle v_i|A|w_j\\rangle"}</Tex> is just a number:
+          </p>
+          <Formula>{"A=\\sum_{i,j}|v_i\\rangle\\langle v_i|A|w_j\\rangle\\langle w_j|=\\sum_{i,j}\\hat a_{ij}\\,|v_i\\rangle\\langle w_j|"}</Formula>
+          <Bullets
+            marker="var(--emerald)"
+            items={[
+              <>On hardware we usually rewrite every operator in the <Term>qubit basis</Term>, the one the machine natively speaks.</>,
+              <>You may not know a prepared state classically (it is generally not efficiently computable), but you know the operator, so you rewrite the state in that operator&apos;s basis.</>,
+              <>Think of matrices as Lego pieces: inserting identities is what lets the edges join, as in tensor networks. Mapping fermionic operators onto qubits (e.g. Jordan–Wigner) is the same move.</>,
+            ]}
+          />
+          <Callout variant="idea">
+            A lot of quantum-algorithm design comes down to writing the identity in a clever way.
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "cauchyschwarz",
+      block: B0,
+      title: "The Cauchy–Schwarz inequality",
+      subtitle: "The overlap is bounded by the lengths",
+      content: (
+        <>
+          <Lead>
+            The rules of the inner product alone bound how large an overlap can be:
+          </Lead>
+          <Formula>{"|\\langle v|w\\rangle|\\le\\sqrt{\\langle v|v\\rangle\\,\\langle w|w\\rangle}"}</Formula>
+          <p className="max-w-3xl text-muted-foreground">
+            For normalised vectors the right-hand side is 1, reached exactly when <Tex>{"v"}</Tex> and{" "}
+            <Tex>{"w"}</Tex> are the same state (up to a phase). Written out in components it constrains products of
+            coefficients, which is what makes it useful in proofs. Proving it is an exercise.
+          </p>
+          <CauchySchwarzLab />
+          <Callout variant="cs" label="Summary">
+            In quantum computation this is why <Tex>{"|\\langle v|\\psi\\rangle|^2\\le1"}</Tex> for unit vectors, and
+            why the Born rule returns probabilities. The quantity <Tex>{"|\\langle v|\\psi\\rangle|"}</Tex> is the{" "}
+            <Term>overlap</Term> or <Term>fidelity</Term> of the two states.
+          </Callout>
+        </>
+      ),
+    },
     {
       id: "adjoint",
       block: B1,
@@ -66,9 +240,9 @@ export const linalg2Lecture: Lecture = {
       content: (
         <>
           <Lead>
-            An operator is <Term>diagonalizable if and only if it is normal</Term>{" "}
-            (<Tex>{"A^\\dagger A=AA^\\dagger"}</Tex>), and both Hermitian and unitary operators are normal. A normal
-            operator is a weighted sum of orthogonal projectors onto an orthonormal eigenbasis:
+            Which operators have the diagonal representation of Block I? Exactly the normal ones: an operator is{" "}
+            <Term>diagonalizable in an orthonormal basis if and only if it is normal</Term>{" "}
+            (<Tex>{"A^\\dagger A=AA^\\dagger"}</Tex>), and both Hermitian and unitary operators are normal:
           </Lead>
           <Formula>{"A=\\sum_k \\lambda_k\\,|v_k\\rangle\\langle v_k|,\\qquad \\langle v_j|v_k\\rangle=\\delta_{jk}"}</Formula>
           <OperatorClassifier />
@@ -76,49 +250,6 @@ export const linalg2Lecture: Lecture = {
             Read it as a recipe: to apply <Tex>{"A"}</Tex> to a state, decompose the state into eigenvectors, multiply
             each piece by its eigenvalue, and add up. This one decomposition powers measurement (the{" "}
             <Tex>{"|v_k\\rangle\\langle v_k|"}</Tex> are the outcome projectors) and — next — functions of operators.
-          </Callout>
-        </>
-      ),
-    },
-    {
-      id: "completeness",
-      block: B1,
-      title: "The completeness relation",
-      subtitle: "Every orthonormal basis resolves the identity",
-      content: (
-        <>
-          <Lead>
-            For any orthonormal basis the projectors sum to the identity — the completeness relation is simply the{" "}
-            <Term>diagonal representation of the identity</Term>. Inserting it creates a sum over a convenient basis,
-            the single most common algebraic move in the subject.
-          </Lead>
-          <Formula>{"\\sum_i |i\\rangle\\langle i|=I,\\qquad |\\psi\\rangle=\\sum_i |i\\rangle\\langle i|\\psi\\rangle"}</Formula>
-          <CompletenessLab />
-          <Callout variant="idea">
-            The projectors <Tex>{"P_i=|i\\rangle\\langle i|"}</Tex> are exactly the measurement outcomes, and{" "}
-            <Tex>{"|\\langle i|\\psi\\rangle|^2"}</Tex> are their Born-rule probabilities — which is why they sum to one.
-          </Callout>
-        </>
-      ),
-    },
-    {
-      id: "cauchyschwarz",
-      block: B1,
-      title: "The Cauchy–Schwarz inequality",
-      subtitle: "The overlap is bounded by the lengths",
-      content: (
-        <>
-          <Lead>
-            No inner product can exceed the product of the norms. Equality holds exactly when the two vectors are{" "}
-            <Term>parallel</Term>; the normalised overlap is the <Term>fidelity</Term> between pure states.
-          </Lead>
-          <Formula>{"|\\langle a|b\\rangle|\\le \\|a\\|\\,\\|b\\|"}</Formula>
-          <CauchySchwarzLab />
-          <Callout variant="cs" label="Summary">
-            In quantum computation this is why <Tex>{"|\\langle v|\\psi\\rangle|^2\\le1"}</Tex> for unit vectors, and
-            why the Born rule returns probabilities. The quantity <Tex>{"|\\langle v|\\psi\\rangle|"}</Tex> is the{" "}
-            <Term>overlap</Term> or <Term>fidelity</Term> of the two states, and equals 1 exactly when they are
-            identical up to a global phase.
           </Callout>
         </>
       ),
@@ -155,8 +286,8 @@ export const linalg2Lecture: Lecture = {
       content: (
         <>
           <Lead>
-            Once diagonalised, any function of an operator is defined by applying it to each eigenvalue while keeping
-            the eigenvectors fixed:
+            As promised in Block I: once diagonalised, any function of an operator is defined by applying it to each
+            eigenvalue while keeping the eigenvectors fixed:
           </Lead>
           <Formula>{"f(A)=\\sum_k f(\\lambda_k)\\,|v_k\\rangle\\langle v_k|"}</Formula>
           <OperatorFunctionLab />
