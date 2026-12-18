@@ -2,6 +2,7 @@
 
 import type { Lecture } from "../types"
 import { Lead, Formula, Bullets, TwoCol, Card, Callout, Term, Tex, TexBlock } from "../primitives"
+import { GroverIterationFigure, GroverPlaneFigure, GroverRotationLab } from "@/components/lecture/grover-geometry"
 
 const B1 = "Block 1 · Unstructured search"
 const B2 = "Block 2 · Two reflections make a rotation"
@@ -25,7 +26,7 @@ export const groverLecture: Lecture = {
   wip: true,
   blocks: [
     "Searching without structure, and the two reflections that do it",
-    "The geometric picture: θₜ = (2t + 1) θ₀",
+    "The geometric picture: each query is a fixed rotation",
     "How many iterations, the circuit, many marked items, and optimality",
   ],
   slides: [
@@ -143,20 +144,22 @@ export const groverLecture: Lecture = {
               </Lead>
               <Formula>{"|s\\rangle=\\cos\\theta_0\\,|s'\\rangle+\\sin\\theta_0\\,|w\\rangle"}</Formula>
               <Formula>{"=\\frac{\\sqrt{N-1}}{\\sqrt N}\\,|s'\\rangle+\\frac{1}{\\sqrt N}\\,|w\\rangle"}</Formula>
-            </>
-          }
-          right={
-            <>
-              <Card title="The starting angle" tone="rose">
-                <TexBlock>{"\\sin\\theta_0=\\frac{1}{\\sqrt N}\\quad\\Longrightarrow\\quad\\theta_0\\approx\\frac{1}{\\sqrt N}"}</TexBlock>
-                <p className="mt-2 text-sm leading-relaxed">
-                  We start almost exactly along <Tex>{"|s'\\rangle"}</Tex>, tilted by a tiny angle towards the answer.
-                </p>
-              </Card>
               <Callout variant="note" label="Closed">
                 Both reflections map the span of <Tex>{"|s'\\rangle"}</Tex> and <Tex>{"|w\\rangle"}</Tex> to itself, so the
                 state never leaves this plane.
               </Callout>
+            </>
+          }
+          right={
+            <>
+              <GroverPlaneFigure />
+              <Card title="The starting angle" tone="rose">
+                <TexBlock>{"\\sin\\theta_0=\\frac{1}{\\sqrt N}\\quad\\Longrightarrow\\quad\\theta_0\\approx\\frac{1}{\\sqrt N}"}</TexBlock>
+                <p className="mt-2 text-sm leading-relaxed">
+                  We start almost exactly along <Tex>{"|s'\\rangle"}</Tex>, tilted by a tiny angle towards the answer. (The
+                  picture exaggerates it.)
+                </p>
+              </Card>
             </>
           }
         />
@@ -166,32 +169,34 @@ export const groverLecture: Lecture = {
       id: "gr-rotation",
       block: B2,
       title: "One Grover iteration",
-      subtitle: "Reflect, reflect, and you have rotated by 2θ₀",
+      subtitle: "Reflect twice and you have rotated by twice the angle",
       content: (
         <TwoCol
           ratio="1fr 1fr"
           left={
-            <Bullets
-              items={[
-                <>
-                  <Tex>{"U_f"}</Tex> flips the <Tex>{"|w\\rangle"}</Tex> component, which reflects the state across{" "}
-                  <Tex>{"|s'\\rangle"}</Tex>: from <Tex>{"+\\theta_0"}</Tex> to <Tex>{"-\\theta_0"}</Tex>.
-                </>,
-                <>
-                  <Tex>{"U_s"}</Tex> reflects across <Tex>{"|s\\rangle"}</Tex>, up to a global sign. The state lands at{" "}
-                  <Tex>{"\\theta_0+2\\theta_0=3\\theta_0"}</Tex>.
-                </>,
-                <>
-                  Two reflections compose to a <Term>rotation</Term> by twice the angle between their mirrors: here{" "}
-                  <Tex>{"2\\theta_0"}</Tex>.
-                </>,
-              ]}
-            />
+            <>
+              <Bullets
+                items={[
+                  <>
+                    Step 1: <Tex>{"U_f"}</Tex> flips the <Tex>{"|w\\rangle"}</Tex> component, which reflects the state across{" "}
+                    <Tex>{"|s'\\rangle"}</Tex>: from <Tex>{"+\\theta_0"}</Tex> to <Tex>{"-\\theta_0"}</Tex>.
+                  </>,
+                  <>
+                    Step 2: <Tex>{"U_s"}</Tex> reflects across <Tex>{"|s\\rangle"}</Tex> (dashed), up to a global sign. The state
+                    lands at <Tex>{"\\theta_0+2\\theta_0=3\\theta_0"}</Tex>.
+                  </>,
+                  <>
+                    Two reflections compose to a <Term>rotation</Term> by twice the angle between their mirrors: here{" "}
+                    <Tex>{"2\\theta_0"}</Tex>.
+                  </>,
+                ]}
+              />
+              <Formula>{"\\big(U_sU_f\\big)^t|s\\rangle:\\qquad\\theta_t=(2t+1)\\,\\theta_0"}</Formula>
+            </>
           }
           right={
             <>
-              <Formula>{"\\theta_1=3\\theta_0"}</Formula>
-              <Formula>{"\\big(U_sU_f\\big)^t|s\\rangle:\\qquad\\theta_t=(2t+1)\\,\\theta_0"}</Formula>
+              <GroverIterationFigure />
               <Callout variant="idea" label="The point">
                 Each query moves the amplitude of <Tex>{"|w\\rangle"}</Tex> from <Tex>{"\\sin\\theta"}</Tex> to{" "}
                 <Tex>{"\\sin(\\theta+2\\theta_0)"}</Tex>. Amplitudes grow linearly in <Tex>{"t"}</Tex>; probabilities grow
@@ -201,6 +206,13 @@ export const groverLecture: Lecture = {
           }
         />
       ),
+    },
+    {
+      id: "gr-rotation-lab",
+      block: B2,
+      title: "Watch it rotate",
+      subtitle: "Real angles, for real N",
+      content: <GroverRotationLab />,
     },
     {
       id: "gr-iterations",
