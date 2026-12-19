@@ -311,27 +311,49 @@ export const groverLecture: Lecture = {
                 else changes:
               </Lead>
               <Formula>{"\\sin\\theta_0=\\sqrt{\\tfrac{M}{N}},\\qquad t\\approx\\frac{\\pi}{4}\\sqrt{\\tfrac{N}{M}}"}</Formula>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                The approximation uses <Tex>{"\\theta_0\\approx\\sqrt{M/N}"}</Tex>, fine for <Tex>{"M\\ll N"}</Tex>. Exactly, take{" "}
+                <Tex>{"t"}</Tex> nearest to <Tex>{"\\pi/(4\\theta_0)-1/2"}</Tex> with <Tex>{"\\theta_0=\\arcsin\\sqrt{M/N}"}</Tex>.
+              </p>
               <Callout variant="warn" label="Unknown M">
                 The right <Tex>{"t"}</Tex> depends on <Tex>{"M"}</Tex>. Either guess with exponentially growing{" "}
                 <Tex>{"t"}</Tex>, or measure <Tex>{"M"}</Tex> first.
               </Callout>
-            </>
-          }
-          right={
-            <>
-              <Card title="Quantum counting" tone="violet">
-                <p className="text-sm leading-relaxed">
-                  <Tex>{"U_sU_f"}</Tex> is a rotation by <Tex>{"2\\theta_0"}</Tex>, so its eigenvalues are{" "}
-                  <Tex>{"e^{\\pm 2i\\theta_0}"}</Tex> up to sign. Phase estimation on it reads off <Tex>{"\\theta_0"}</Tex>,
-                  and hence <Tex>{"M"}</Tex>.
-                </p>
-              </Card>
-              <div className="h-3" />
               <Card title="Amplitude amplification" tone="rose">
                 <p className="text-sm leading-relaxed">
                   Swap <Tex>{"H^{\\otimes n}"}</Tex> for any preparation <Tex>{"A"}</Tex> that succeeds with probability{" "}
                   <Tex>{"p"}</Tex>. Reflecting about <Tex>{"A|0\\rangle"}</Tex> boosts it in <Tex>{"O(1/\\sqrt p)"}</Tex> rounds
                   instead of <Tex>{"O(1/p)"}</Tex> repeats.
+                </p>
+              </Card>
+            </>
+          }
+          right={
+            <>
+              <Card title="Quantum counting is phase estimation" tone="violet">
+                <p className="text-sm leading-relaxed">
+                  <Tex>{"G=U_sU_f"}</Tex> is a rotation by <Tex>{"2\\theta_0"}</Tex> in the plane, so its eigenvalues are{" "}
+                  <Tex>{"e^{\\pm 2i\\theta_0}"}</Tex> up to sign, with eigenvectors <Tex>{"(|w\\rangle\\pm i|s'\\rangle)/\\sqrt2"}</Tex>.
+                  You never need to prepare either: <Tex>{"|s\\rangle"}</Tex>, made by <Tex>{"H^{\\otimes n}"}</Tex>, is a
+                  superposition of the two. Run phase estimation on <Tex>{"G"}</Tex> with input <Tex>{"|s\\rangle"}</Tex>; it returns{" "}
+                  <Tex>{"\\pm\\theta_0/\\pi"}</Tex>, and either sign gives the same count:
+                </p>
+                <TexBlock>{"M=N\\sin^2\\theta_0"}</TexBlock>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  Nothing makes powers of <Tex>{"G"}</Tex> cheap, so <Tex>{"t"}</Tex> counting qubits cost{" "}
+                  <Tex>{"O(2^t)"}</Tex> oracle calls. In particular it decides whether any solution exists, which classical
+                  unstructured search cannot do without exhausting the space.
+                </p>
+              </Card>
+              <div className="h-3" />
+              <Card title="Amplitude estimation" tone="cyan">
+                <p className="text-sm leading-relaxed">
+                  Not the same as amplification. Build the Grover operator from <Tex>{"A"}</Tex> and the projector{" "}
+                  <Tex>{"\\Pi"}</Tex> onto good outcomes, and run phase estimation on that operator, not on <Tex>{"A"}</Tex>. It
+                  returns <Tex>{"a=\\|\\Pi A|0\\rangle\\|^2"}</Tex> to precision <Tex>{"\\epsilon"}</Tex> with{" "}
+                  <Tex>{"O(1/\\epsilon)"}</Tex> uses of <Tex>{"A"}</Tex>, against <Tex>{"O(1/\\epsilon^2)"}</Tex> by repeated
+                  sampling. Counting is the case <Tex>{"a=M/N"}</Tex>. This quadratic gain for Monte Carlo is why it is the most
+                  studied quantum algorithm in finance.
                 </p>
               </Card>
             </>
