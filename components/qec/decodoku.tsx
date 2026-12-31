@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
+import { DecodokuMark } from "./decodoku-mark"
 import { DecodokuReview } from "./decodoku-review"
 import {
   type DecodokuSettings,
@@ -384,7 +385,10 @@ export function Decodoku() {
 
         <aside className="flex flex-col gap-5">
           <div>
-            <h2 className="font-display text-3xl font-bold leading-tight">Decodoku</h2>
+            <h2 className="flex items-center gap-3 font-display text-3xl font-bold leading-tight">
+              <DecodokuMark className="text-4xl font-normal" />
+              Decodoku
+            </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Decoding is the part of quantum error correction where you work out what the syndrome means, and it is a lot
               like solving a puzzle. The board is a decoding graph: think of it as a distance-d repetition code run for d
