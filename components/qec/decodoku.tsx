@@ -1,10 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
+import { DecodokuReview } from "./decodoku-review"
 import {
   type DecodokuSettings,
+  type ErrorEdge,
   type Puzzle,
   boundaryParity,
   bulkCharge,
@@ -33,6 +35,7 @@ export function Decodoku() {
   const [grid, setGrid] = useState<number[][]>([])
   const [selected, setSelected] = useState<Cell | null>(null)
   const [moves, setMoves] = useState(0)
+  const [path, setPath] = useState<ErrorEdge[]>([])
   const [distance, setDistance] = useState(0)
   const [showErrors, setShowErrors] = useState(false)
   const [score, setScore] = useState({ won: 0, played: 0 })
@@ -43,6 +46,7 @@ export function Decodoku() {
     setGrid(cloneGrid(pz.syndrome))
     setSelected(null)
     setMoves(0)
+    setPath([])
     setDistance(0)
     setShowErrors(false)
   }, [])
@@ -71,6 +75,13 @@ export function Decodoku() {
     }
   }, [result, puzzle, recorded])
 
+  const reviewRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!done) return
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    reviewRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
+  }, [done])
+
   function clickCell(x: number, y: number) {
     if (!puzzle || done) return
     const charged = !isBoundary(x, size) && mod(grid[x][y], puzzle.k) !== 0
@@ -87,6 +98,7 @@ export function Decodoku() {
     next[selected.x][selected.y] = 0
     setGrid(next)
     setMoves((m) => m + 1)
+    setPath((p) => [...p, { x0: selected.x, y0: selected.y, x1: x, y1: y }])
     setDistance((dd) => dd + Math.abs(x - selected.x) + Math.abs(y - selected.y))
     setSelected(null)
   }
@@ -96,6 +108,7 @@ export function Decodoku() {
     setGrid(cloneGrid(puzzle.syndrome))
     setSelected(null)
     setMoves(0)
+    setPath([])
     setDistance(0)
     setShowErrors(false)
   }
@@ -263,6 +276,16 @@ export function Decodoku() {
               {showErrors ? "Hide errors" : "Reveal errors"}
             </button>
           </div>
+
+          {done && puzzle && result && (
+            <DecodokuReview
+              ref={reviewRef}
+              puzzle={puzzle}
+              moves={path}
+              nonabelian={settings.nonabelian}
+              success={result.success}
+            />
+          )}
         </section>
 
         <aside className="flex flex-col gap-5">
