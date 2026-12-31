@@ -82,25 +82,88 @@ export function Decodoku() {
     reviewRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
   }, [done])
 
+  function isCharged(c: Cell) {
+    return !!puzzle && !isBoundary(c.x, size) && mod(grid[c.x]?.[c.y] ?? 0, puzzle.k) !== 0
+  }
+
+  function moveCharge(from: Cell, to: Cell) {
+    const next = cloneGrid(grid)
+    next[to.x][to.y] += next[from.x][from.y]
+    next[from.x][from.y] = 0
+    setGrid(next)
+    setMoves((m) => m + 1)
+    setPath((p) => [...p, { x0: from.x, y0: from.y, x1: to.x, y1: to.y }])
+    setDistance((dd) => dd + Math.abs(to.x - from.x) + Math.abs(to.y - from.y))
+    setSelected(null)
+  }
+
   function clickCell(x: number, y: number) {
     if (!puzzle || done) return
-    const charged = !isBoundary(x, size) && mod(grid[x][y], puzzle.k) !== 0
     if (!selected) {
-      if (charged) setSelected({ x, y })
+      if (isCharged({ x, y })) setSelected({ x, y })
       return
     }
     if (selected.x === x && selected.y === y) {
       setSelected(null)
       return
     }
-    const next = cloneGrid(grid)
-    next[x][y] += next[selected.x][selected.y]
-    next[selected.x][selected.y] = 0
-    setGrid(next)
-    setMoves((m) => m + 1)
-    setPath((p) => [...p, { x0: selected.x, y0: selected.y, x1: x, y1: y }])
-    setDistance((dd) => dd + Math.abs(x - selected.x) + Math.abs(y - selected.y))
-    setSelected(null)
+    moveCharge(selected, { x, y })
+  }
+
+  const drag = useRef<{ from: Cell; moved: boolean } | null>(null)
+  const suppressClick = useRef(false)
+  const [dragFrom, setDragFrom] = useState<Cell | null>(null)
+  const [dragTo, setDragTo] = useState<Cell | null>(null)
+
+  function cellAt(clientX: number, clientY: number): Cell | null {
+    const el = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("[data-cell]")
+    if (!el) return null
+    return { x: Number(el.dataset.x), y: Number(el.dataset.y) }
+  }
+
+  function endDrag() {
+    drag.current = null
+    setDragFrom(null)
+    setDragTo(null)
+  }
+
+  function onBoardPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    suppressClick.current = false
+    if (!puzzle || done || e.button !== 0) return
+    const c = cellAt(e.clientX, e.clientY)
+    if (!c || !isCharged(c)) return
+    drag.current = { from: c, moved: false }
+  }
+
+  function onBoardPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const d = drag.current
+    if (!d) return
+    const c = cellAt(e.clientX, e.clientY)
+    const away = c && (c.x !== d.from.x || c.y !== d.from.y)
+    if (away && !d.moved) {
+      d.moved = true
+      // Capture only once dragging, so a plain tap still delivers its click to the cell.
+      e.currentTarget.setPointerCapture(e.pointerId)
+      setSelected(null)
+      setDragFrom(d.from)
+    }
+    if (d.moved) setDragTo(away ? c : null)
+  }
+
+  function onBoardPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    const d = drag.current
+    endDrag()
+    if (!d?.moved) return
+    suppressClick.current = true
+    const c = cellAt(e.clientX, e.clientY)
+    if (c && (c.x !== d.from.x || c.y !== d.from.y)) moveCharge(d.from, c)
+  }
+
+  function onBoardClickCapture(e: React.MouseEvent) {
+    if (!suppressClick.current) return
+    suppressClick.current = false
+    e.stopPropagation()
+    e.preventDefault()
   }
 
   function restartSame() {
@@ -178,15 +241,22 @@ export function Decodoku() {
 
           <div className="relative aspect-square w-full max-w-[min(80vh,640px)]">
             <div
-              className="grid h-full w-full gap-[3px]"
+              className="grid h-full w-full select-none gap-[3px]"
               style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, gridTemplateRows: `repeat(${size}, 1fr)` }}
+              onPointerDown={onBoardPointerDown}
+              onPointerMove={onBoardPointerMove}
+              onPointerUp={onBoardPointerUp}
+              onPointerCancel={endDrag}
+              onClickCapture={onBoardClickCapture}
             >
               {Array.from({ length: size }, (_, y) =>
                 Array.from({ length: size }, (_, x) => {
                   const edge = isBoundary(x, size)
                   const v = grid[x]?.[y] ?? 0
                   const charged = !edge && mod(v, k) !== 0
-                  const isSel = selected?.x === x && selected?.y === y
+                  const isSel =
+                    (selected?.x === x && selected?.y === y) || (dragFrom?.x === x && dragFrom?.y === y)
+                  const isDropTarget = dragTo?.x === x && dragTo?.y === y
                   const side = x === 0 ? 0 : 1
                   let edgeLabel = ""
                   if (edge && done && puzzle && result) {
@@ -198,6 +268,9 @@ export function Decodoku() {
                     <button
                       key={`${x}-${y}`}
                       type="button"
+                      data-cell=""
+                      data-x={x}
+                      data-y={y}
                       onClick={() => clickCell(x, y)}
                       disabled={!puzzle || done || (!selected && !charged)}
                       aria-pressed={isSel}
@@ -217,9 +290,11 @@ export function Decodoku() {
                           : charged
                             ? "bg-rose text-background shadow-[0_0_14px_-2px_var(--rose)]"
                             : "bg-violet/25",
+                        charged && "touch-none",
                         selected && !isSel && "hover:ring-2 hover:ring-accent",
-                        !selected && charged && "hover:scale-105",
+                        !selected && !dragFrom && charged && "hover:scale-105",
                         isSel && "scale-105 ring-2 ring-foreground",
+                        isDropTarget && "ring-2 ring-accent",
                       )}
                     >
                       {label}
@@ -228,6 +303,25 @@ export function Decodoku() {
                 }),
               )}
             </div>
+
+            {dragFrom && dragTo && (
+              <svg
+                viewBox={`0 0 ${size} ${size}`}
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                aria-hidden="true"
+              >
+                <line
+                  x1={dragFrom.x + 0.5}
+                  y1={dragFrom.y + 0.5}
+                  x2={dragTo.x + 0.5}
+                  y2={dragTo.y + 0.5}
+                  stroke="var(--accent)"
+                  strokeWidth={0.12}
+                  strokeLinecap="round"
+                  strokeDasharray="0.25 0.2"
+                />
+              </svg>
+            )}
 
             {showErrors && puzzle && (
               <svg
@@ -390,7 +484,10 @@ export function Decodoku() {
           <div className="rounded-xl border border-border bg-card/60 p-4 text-sm leading-relaxed text-muted-foreground">
             <h3 className="mb-2 font-semibold text-foreground">How to play</h3>
             <ol className="list-decimal space-y-1.5 pl-4">
-              <li>Click a red defect, then click any other cell to move its charge there.</li>
+              <li>
+                  Tap a red defect, then tap another cell or boundary to move its charge there. Or drag the defect straight
+                  to where you want it.
+                </li>
               <li>
                 Charges add modulo <span className="font-mono text-foreground">k</span>: when they sum to zero, the defect
                 vanishes.
