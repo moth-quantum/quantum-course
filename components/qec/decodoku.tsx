@@ -122,8 +122,8 @@ export function Decodoku() {
         ? "Correction successful — the logical state survived."
         : "Correction unsuccessful — you completed a logical error."
       : selected
-        ? "Choose a cell to move it to."
-        : "Choose a cell with an error."
+        ? "Choose a cell or boundary to move it to."
+        : "Choose a cell with a defect."
 
   const boundaryTone = done ? (result?.success ? "emerald" : "rose") : "amber"
 
@@ -255,7 +255,7 @@ export function Decodoku() {
             <button
               type="button"
               onClick={() => setShowErrors((s) => !s)}
-              disabled={!done}
+              disabled={!puzzle}
               aria-pressed={showErrors}
               className="rounded-lg border border-border bg-card/60 px-4 py-2 text-sm font-medium transition-colors hover:bg-secondary disabled:opacity-40"
             >
