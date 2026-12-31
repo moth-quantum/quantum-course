@@ -255,7 +255,7 @@ export function Decodoku() {
             <button
               type="button"
               onClick={() => setShowErrors((s) => !s)}
-              disabled={!done}
+              disabled={!puzzle}
               aria-pressed={showErrors}
               className="rounded-lg border border-border bg-card/60 px-4 py-2 text-sm font-medium transition-colors hover:bg-secondary disabled:opacity-40"
             >
