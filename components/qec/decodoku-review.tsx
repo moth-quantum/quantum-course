@@ -1,6 +1,7 @@
 import { forwardRef } from "react"
 import { cn } from "@/lib/utils"
 import { type ErrorEdge, type Puzzle, chargeLabel, isBoundary, mod } from "./decodoku-math"
+import { logoGlyphClass } from "./decodoku-glyph"
 
 type Props = {
   puzzle: Puzzle
@@ -104,7 +105,7 @@ function MiniBoard({
                     textAnchor="middle"
                     dominantBaseline="middle"
                     fontSize={0.5}
-                    className="fill-background font-mono font-bold"
+                    className={cn("fill-background font-mono font-bold", logoGlyphClass(label))}
                   >
                     {label}
                   </text>
