@@ -43,6 +43,11 @@
   --emerald: oklch(0.74 0.15 158);
   --rose: oklch(0.68 0.19 12);
 
+  /* Colours of the original Decodoku logo */
+  --logo-phi: #3b3768;
+  --logo-lambda: #b1c8e0;
+  --logo-d: #aee0de;
+
   --chart-1: oklch(0.68 0.19 293);
   --chart-2: oklch(0.78 0.13 205);
   --chart-3: oklch(0.82 0.14 82);
@@ -82,6 +87,9 @@
   --color-violet: var(--violet);
   --color-emerald: var(--emerald);
   --color-rose: var(--rose);
+  --color-logo-phi: var(--logo-phi);
+  --color-logo-lambda: var(--logo-lambda);
+  --color-logo-d: var(--logo-d);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -92,6 +100,7 @@
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
+  --font-logo: var(--font-tinos), "Times New Roman", serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -130,6 +139,17 @@
     linear-gradient(color-mix(in oklch, var(--border) 25%, transparent) 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in oklch, var(--border) 25%, transparent) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Interlocking diamond lattice, after the original Decodoku app */
+.decodoku-bg {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 20% 15%, color-mix(in oklch, var(--violet) 14%, transparent), transparent 45%),
+    radial-gradient(circle at 85% 80%, color-mix(in oklch, var(--logo-d) 8%, transparent), transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' fill='none' stroke='%23aee0de' stroke-opacity='0.1' stroke-width='1.25'%3E%3Cpath d='M44 -6L94 44L44 94L-6 44Z'/%3E%3Cpath d='M0 -50L50 0L0 50L-50 0Z'/%3E%3Cpath d='M88 -50L138 0L88 50L38 0Z'/%3E%3Cpath d='M0 38L50 88L0 138L-50 88Z'/%3E%3Cpath d='M88 38L138 88L88 138L38 88Z'/%3E%3Cg fill='%23aee0de' fill-opacity='0.05'%3E%3Cpath d='M44 -7L51 0L44 7L37 0Z'/%3E%3Cpath d='M44 81L51 88L44 95L37 88Z'/%3E%3Cpath d='M0 37L7 44L0 51L-7 44Z'/%3E%3Cpath d='M88 37L95 44L88 51L81 44Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 88px 88px;
+  background-attachment: fixed, fixed, fixed;
 }
 
 .katex { font-size: 1.05em; }

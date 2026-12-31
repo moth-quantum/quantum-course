@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
-import { DecodokuMark } from "./decodoku-mark"
+import { logoGlyphClass } from "./decodoku-glyph"
 import { DecodokuReview } from "./decodoku-review"
 import {
   type DecodokuSettings,
@@ -206,7 +206,7 @@ export function Decodoku() {
   const boundaryTone = done ? (result?.success ? "emerald" : "rose") : "amber"
 
   return (
-    <div className="quantum-bg min-h-[100dvh]">
+    <div className="decodoku-bg min-h-[100dvh]">
       <header className="flex items-center gap-3 border-b border-border/60 px-4 py-2.5 md:px-6">
         <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
           {"← All lectures"}
@@ -265,6 +265,7 @@ export function Decodoku() {
                     if (y === size - 1) edgeLabel = String(result.corrections[side])
                   }
                   const label = edge ? edgeLabel : chargeLabel(v, k, settings.nonabelian)
+                  const logoGlyph = logoGlyphClass(label)
                   return (
                     <button
                       key={`${x}-${y}`}
@@ -296,6 +297,7 @@ export function Decodoku() {
                         !selected && !dragFrom && charged && "hover:scale-105",
                         isSel && "scale-105 ring-2 ring-foreground",
                         isDropTarget && "ring-2 ring-accent",
+                        !edge && logoGlyph && cn(logoGlyph, "text-[clamp(18px,3.2vw,32px)] leading-none"),
                       )}
                     >
                       {label}
@@ -385,10 +387,7 @@ export function Decodoku() {
 
         <aside className="flex flex-col gap-5">
           <div>
-            <h2 className="flex items-center gap-3 font-display text-3xl font-bold leading-tight">
-              <DecodokuMark className="text-4xl font-normal" />
-              Decodoku
-            </h2>
+            <h2 className="font-logo text-4xl font-normal leading-tight text-logo-d">Decodoku</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Decoding is the part of quantum error correction where you work out what the syndrome means, and it is a lot
               like solving a puzzle. The board is a decoding graph: think of it as a distance-d repetition code run for d
