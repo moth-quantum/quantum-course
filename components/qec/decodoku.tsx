@@ -21,6 +21,7 @@ const DEFAULTS: DecodokuSettings = { d: 9, k: 2, p: 0.1, nonabelian: false }
 const VARIANTS: { label: string; hint: string; settings: Partial<DecodokuSettings> }[] = [
   { label: "Pairs", hint: "k = 2", settings: { k: 2, nonabelian: false } },
   { label: "Mod 3", hint: "k = 3", settings: { k: 3, nonabelian: false } },
+  { label: "Mod 6", hint: "k = 6", settings: { k: 6, nonabelian: false } },
   { label: "Non-Abelian", hint: "k = 6, Λ / Φ", settings: { k: 6, nonabelian: true } },
 ]
 
@@ -275,7 +276,7 @@ export function Decodoku() {
             </p>
           </div>
 
-          <div role="group" aria-label="Game variant" className="grid grid-cols-3 gap-2">
+          <div role="group" aria-label="Game variant" className="grid grid-cols-2 gap-2">
             {VARIANTS.map((variant) => {
               const active =
                 settings.k === variant.settings.k && settings.nonabelian === (variant.settings.nonabelian ?? false)
