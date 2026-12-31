@@ -122,8 +122,8 @@ export function Decodoku() {
         ? "Correction successful — the logical state survived."
         : "Correction unsuccessful — you completed a logical error."
       : selected
-        ? "Choose a cell to move it to."
-        : "Choose a cell with an error."
+        ? "Choose a cell or boundary to move it to."
+        : "Choose a cell with a defect."
 
   const boundaryTone = done ? (result?.success ? "emerald" : "rose") : "amber"
 
