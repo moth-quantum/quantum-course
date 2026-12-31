@@ -17,7 +17,6 @@ const jetbrainsMono = JetBrains_Mono({
 const tinos = Tinos({
   subsets: ["latin", "greek"],
   weight: ["400", "700"],
-  style: ["normal", "italic"],
   variable: "--font-tinos",
   display: "swap",
 })
