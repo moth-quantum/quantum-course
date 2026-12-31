@@ -363,7 +363,6 @@ const DEMOS: Demo[] = [
     accent: "var(--rose)",
     title: "Decodoku",
     desc: "Play decoder: match up the defects left by errors without completing a logical error.",
-    wip: true,
   },
   {
     href: "/majorana",
